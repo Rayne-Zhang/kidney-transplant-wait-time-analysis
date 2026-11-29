@@ -1,0 +1,801 @@
+% D.5 Final Report - BSMM 8730 Group 6
+% IEEE conference format (two columns). Compile with pdflatex (twice). Uses the IEEEtran class from
+% https://www.overleaf.com/latex/templates/ieee-conference-template/grfzhhncsfqn
+% GitHub Actions (.github/workflows/paper.yml) builds paper/final_report.pdf on every change.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[hyphens]{url}
+\usepackage{xcolor}
+\graphicspath{{../docs/test_evidence/}}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+
+\begin{document}
+
+\title{Provenance-Aware Integration of Public Kidney Transplant Registries: A Reproducible Pipeline and
+Comparability-Gated Dashboard for Canadian Wait-List Analysis}
+
+\author{\IEEEauthorblockN{Claudine Reid}
+\IEEEauthorblockA{\textit{Data Analyst \& Project Manager}\\
+\textit{School of Computer Science}\\
+\textit{University of Windsor}, Windsor, ON, Canada}
+\and
+\IEEEauthorblockN{Puhua Yang}
+\IEEEauthorblockA{\textit{Data Engineer}\\
+\textit{School of Computer Science}\\
+\textit{University of Windsor}, Windsor, ON, Canada}
+\and
+\IEEEauthorblockN{Haowei Zhang}
+\IEEEauthorblockA{\textit{Dashboard Developer}\\
+\textit{School of Computer Science}\\
+\textit{University of Windsor}, Windsor, ON, Canada}}
+
+\maketitle
+
+\begin{abstract}
+Canadian kidney transplant statistics are published by several bodies, in several formats and in overlapping
+releases that revise earlier years. Analysts who combine them by hand risk double counting, comparing numbers
+from different releases, and putting Canadian and U.S. figures side by side when their definitions differ. We
+present a reproducible data-management system that integrates 13 public sources (CIHI workbooks and web
+tables, OPTN/SRTR report data, Statistics Canada and U.S. Census population estimates, and provincial policy
+pages) into an observation-based relational model in MySQL~8 with a SQLite replica. Every value carries its
+source, release and retrieval date. A quality gate quarantines conflicting records and keeps missing values
+as NULL. A source-selection rule marks one reporting source per measure. Year-over-year change is computed
+only within a single release, and a rule table decides which Canada--U.S. comparisons may be shown. The
+system loads 675 observations, passes 96 of 96 independent recalculation checks, and gives identical
+results on MySQL and SQLite. Ablation experiments show what each rule prevents: without source selection,
+61 measures receive two to four values and national totals inflate by up to 300\%; without the release
+guard, 99 of 428 year-over-year changes would compare different releases. The data show that kidney
+transplants rose 51\% between 2010 and 2025, yet 3,037 patients were waiting at the end of 2025 and
+wait-list-to-transplant ratios ranged from 1.1 to 3.7 across provinces. The system and a public web
+dashboard are available as open source.
+\end{abstract}
+
+\begin{IEEEkeywords}
+data integration, data provenance, data quality, health registries, kidney transplantation, reproducibility
+\end{IEEEkeywords}
+
+% ======================================================================================================
+\section{Introduction}
+
+End-stage kidney disease (ESKD) is treated by dialysis or transplantation. Transplantation is associated
+with lower mortality and better quality of life than remaining on dialysis for most suitable
+patients~\cite{wolfe1999,tonelli2011}, so the size of the wait-list and the rate at which it is cleared
+matter to patients, planners and organ donation organizations. In Canada, 3,037 patients were on the
+kidney-only wait-list on December 31, 2025, 74 died while waiting during that year, and 216 were
+withdrawn~\cite{cihi_sum2025}.
+
+The data needed to study this question are public but scattered. The Canadian Institute for Health
+Information (CIHI) publishes annual summary tables, a historical series from 1981, dialysis tables from the
+Canadian Organ Replacement Register (CORR) and web pages with key figures~\cite{cihi_sum2025,cihi_sum2024,
+cihi_hist,cihi_dial,cihi_annual}. The U.S. figures come from the OPTN/SRTR Annual Data Report~\cite{srtr2024},
+and per-million rates need population estimates from Statistics Canada and the U.S. Census
+Bureau~\cite{statcan2023,statcan2024,census2024}. These releases overlap: the 2024 kidney transplant count
+is 1,823 in the historical tables and 1,861 in the 2024 summary tables. Spreadsheet-based analysis, which
+was also the starting point of our own prototype, makes three kinds of error easy:
+(i)~adding overlapping releases together, (ii)~computing year-over-year change from two different releases
+or definitions, and (iii)~comparing Canadian and U.S. measures whose populations or units differ.
+
+\textbf{Approach.} We treat the problem as a data integration and data quality task rather than a charting
+task. Every published number becomes one \emph{observation} tied to its dataset, geography, period,
+indicator and population group, together with the evidence (table cell or sentence) it came from. Rules
+that analysts usually apply informally are written down and enforced in code and in the database: which
+source reports a measure, when a change may be computed, and which cross-country comparisons are allowed.
+
+\textbf{Contributions.}
+\begin{itemize}
+\item An \emph{observation-based relational model} (10 tables, 7 reporting views) with primary, foreign,
+unique and CHECK constraints that keep provenance for every value and forbid zero-filling of missing data
+(Sections~\ref{sec:prelim}--\ref{sec:method}).
+\item Three \emph{integration rules} with algorithms: source selection that keeps all releases but reports
+one, a same-release guard for year-over-year change, and a rule table that gates Canada--U.S. comparisons
+on definition, unit and period (Section~\ref{sec:method}).
+\item A \emph{reproducible implementation}: one command rebuilds the database and dashboard; GitHub Actions
+re-runs the pipeline on MySQL~8.0.46 and SQLite, an independent script recalculates 96 figures from the raw
+files, and the dashboard is published on GitHub Pages (Section~\ref{sec:impl}).
+\item An \emph{experimental evaluation} on the real data with ablations of each rule, stage timings, and a
+scalability study to 135,000 observations that identifies two query-plan bottlenecks and a 77$\times$
+faster rewrite (Section~\ref{sec:eval}).
+\item \emph{Findings} on Canadian kidney transplantation, 2010--2025, including provincial differences and a
+queueing-based estimate of time on the list (Section~\ref{sec:findings}).
+\end{itemize}
+
+% ======================================================================================================
+\section{Background and Preliminaries}\label{sec:prelim}
+
+\subsection{Sources}
+Table~\ref{tab:sources} lists the sources. Five are CIHI Excel workbooks downloaded over HTTPS; each
+workbook's SHA-256 hash is recorded, and the 11 sheets we use are also stored as verified cell-by-cell
+extracts so that the pipeline runs offline. Two CIHI sources are web pages whose tables or sentences were
+transcribed with the quoted text kept as evidence. U.S. values are taken from the text of the OPTN/SRTR
+2024 Annual Data Report because no open aggregate API was available. Provincial policy pages (Nova Scotia,
+Ontario, British Columbia) are scraped with Requests and BeautifulSoup; six reviewed policy notes are loaded.
+
+\begin{table}[t]
+\caption{Integrated public sources (retrieved November 28, 2026)}\label{tab:sources}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{2.15cm}>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+Source & Format & Coverage \\ \midrule
+CIHI annual statistics~\cite{cihi_annual} & HTML tables & Canada, 2014--2023 \\
+CIHI summary tables 2025~\cite{cihi_sum2025} & Excel (4 sheets) & Provinces, 2025; donors 2021--25 \\
+CIHI summary tables 2024~\cite{cihi_sum2024} & Excel (4 sheets) & Provinces, 2024; donors 2020--24 \\
+CIHI historical volumes~\cite{cihi_hist} & Excel (2 sheets) & Canada, 1981--2024 \\
+CORR dialysis tables~\cite{cihi_dial} & Excel (1 sheet) & Provinces, 2015--2024 \\
+CIHI summary volumes 2024~\cite{cihi_vol} & Excel & Hash-verified only \\
+CIHI 2025 key figures~\cite{cihi_sum2025} & Web text & Canada, 2025 \\
+OPTN/SRTR ADR 2024~\cite{srtr2024} & Report text $\to$ JSON & U.S., 2013--2024 \\
+OPTN data portal~\cite{optn} & CSV (optional) & Not loaded \\
+StatCan estimates~\cite{statcan2023,statcan2024} & Web tables & Population, July 1 \\
+U.S. Census V2024~\cite{census2024} & Web text & Population, July 1 \\
+Provincial policy pages & Scraped HTML & NS, ON, BC \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data model and notation}
+Let $D$ be the set of datasets (releases), $G$ geographies (Canada, provinces, CIHI regions, the U.S.),
+$T$ reporting periods (calendar years and December~31 or July~1 snapshots), $I$ indicators and $C$
+population groups. An observation is a tuple
+\begin{equation}
+o = (d, g, t, i, c, v, s, e), \quad v \in \mathbb{R}_{\ge 0} \cup \{\bot\},
+\end{equation}
+where $s \in \{$reported, derived, missing, suppressed, not\_applicable$\}$ is the value status, $e$ the
+evidence, and $\bot$ denotes SQL NULL. The \emph{grain} $(d,g,t,i,c)$ is unique. The \emph{measure key}
+$k(o) = (i,g,t,c)$ identifies what is measured regardless of release, so several observations can share a
+measure key. Each indicator $i$ has a definition, unit, population and aggregation rule (count, point in
+time, ratio); point-in-time values are never summed across years.
+
+Figure~\ref{fig:er} shows the schema. \texttt{observation} references five dimension tables; the
+\texttt{etl\_run} and \texttt{dq\_issue} tables record each load and every data-quality finding;
+\texttt{comparison\_rule} stores the Canada--U.S. decisions; and \texttt{policy\_context} holds reviewed
+policy notes. CHECK constraints enforce $v \ge 0$ and the coupling between status and nullness:
+reported or derived values must be non-NULL, and missing, suppressed or not-applicable values must be NULL.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm and 4mm,
+  ent/.style={draw, rounded corners=1pt, fill=gray!8, minimum width=17mm, minimum height=5mm, align=center},
+  fact/.style={ent, fill=blue!10, minimum width=20mm, minimum height=7mm},
+  ->, >=Stealth]
+\node[fact] (obs) {\textbf{observation}\\ grain $(d,g,t,i,c)$};
+\node[ent, above left=6mm and -2mm of obs] (ds) {source\_dataset};
+\node[ent, above right=6mm and -2mm of obs] (ind) {indicator};
+\node[ent, left=5mm of obs] (geo) {geography\\(self-FK)};
+\node[ent, right=5mm of obs] (per) {reporting\_period};
+\node[ent, below=5mm of obs] (cat) {category};
+\node[ent, below=5mm of geo] (pol) {policy\_context};
+\node[ent, below=5mm of per] (cmp) {comparison\_rule};
+\node[ent, above=3mm of ds] (run) {etl\_run};
+\node[ent, above=3mm of ind] (dq) {dq\_issue};
+\draw (obs) -- (ds); \draw (obs) -- (ind); \draw (obs) -- (geo); \draw (obs) -- (per); \draw (obs) -- (cat);
+\draw (pol) -- (geo); \draw (dq) -- (run);
+\draw (cmp.east) to[out=0,in=-20] (ind.east);
+\end{tikzpicture}
+\caption{Relational schema (arrows point to referenced tables). Seven views on top of it, such as
+\texttt{vw\_observation\_report} and \texttt{vw\_yoy\_change}, serve reports and the dashboard.}\label{fig:er}
+\end{figure}
+
+\subsection{Query model}
+Reports and the dashboard read only views. \texttt{vw\_observation\_report} joins the dimensions and keeps
+observations flagged as the reporting source. \texttt{vw\_kpi\_latest} returns the latest non-NULL year per
+measure; \texttt{vw\_yoy\_change} uses the window function \texttt{LAG} to compute change against the
+previous year; and \texttt{vw\_canada\_us\_comparison} exposes values only for rules that are not
+incompatible. The dashboard's filters (year range and province) are selections on
+\texttt{vw\_observation\_report}.
+
+% ======================================================================================================
+\section{Problem Definition}\label{sec:problem}
+
+\textbf{Input.} A set of staged records $R$, each with a raw value string, source cell or sentence,
+geography label, period and indicator code, produced by source-specific parsers; registries of datasets,
+indicators and comparison rules (JSON); and population estimates.
+
+\textbf{Output.} (1)~A database instance $\mathcal{D}$ satisfying the schema constraints; (2)~a data-quality
+log $Q$ and a quarantine set $R_q \subseteq R$; (3)~a reporting relation in which each measure key has
+exactly one reporting observation; (4)~derived rates and year-over-year changes; and (5)~a dashboard and
+validation report generated from $\mathcal{D}$.
+
+\textbf{Constraints.} (C1)~\emph{No fabrication}: every non-NULL value is traceable to a source cell or
+sentence, or is derived by a documented formula from such values. (C2)~\emph{No double counting}: for each
+measure key at most one observation is visible to reports. (C3)~\emph{Missing stays missing}: a value that is
+absent, suppressed or not applicable is stored as NULL, never 0. (C4)~\emph{Comparable change}: change
+$\Delta_{t}=(v_t-v_{t-1})/v_{t-1}$ is computed only if both years are consecutive, both values come from the
+same release $d$, and $v_{t-1}>0$. (C5)~\emph{Gated comparison}: a Canadian and a U.S. value are shown side by
+side only if a rule marks the pair compatible or qualified after checking definition and population, unit
+and denominator, and period. (C6)~\emph{Atomic load}: the database is replaced only when all records load and
+post-load reconciliation succeeds.
+
+\textbf{Assumptions.} Only public, aggregate data are used; no patient-level data are collected. Releases
+may revise earlier years, and the newer release is not always preferred: a series with consistent
+definitions over time is preferred for trends. The data volume is small (hundreds to thousands of rows per
+year), so correctness and traceability matter more than throughput, but the design should not prevent
+growth.
+
+\textbf{Objective.} Maximize the number of indicators that can be reported, subject to C1--C6, and make
+every violation visible in $Q$ instead of resolving it silently.
+
+% ======================================================================================================
+\section{System and Method}\label{sec:method}
+
+\subsection{Architecture}
+Figure~\ref{fig:arch} shows the pipeline. Acquisition modules download or read each source and record
+provenance (URL, retrieval date, file hash, status). The standardizer maps labels such as ``Que.'' or
+``B.C.'' to ISO-style codes, parses numbers such as ``4,021'', and maps ``n/a'' and ``---'' to NULL with a
+status. The quality gate, source selection and rate derivation follow. The loader writes MySQL and/or SQLite
+in one transaction; the exporter reads the views and writes a single self-contained HTML dashboard; and the
+validator recalculates selected figures from the raw files.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=2.2mm,
+  box/.style={draw, rounded corners=1pt, fill=gray!8, minimum width=24mm, minimum height=4.6mm, align=center},
+  db/.style={box, fill=blue!10}, res/.style={box, fill=green!8}, ->, >=Stealth]
+\node[box] (src) {13 public sources\\(Excel, HTML, text, JSON)};
+\node[box, below=of src] (acq) {Acquire + provenance\\(SHA-256, status)};
+\node[box, below=of acq] (std) {Standardize\\(geo, period, value, status)};
+\node[box, below=of std] (qg) {Quality gate\\(Alg.~\ref{alg:gate}) $\to$ quarantine};
+\node[box, below=of qg] (sel) {Source selection (Alg.~\ref{alg:sel})\\+ derived rates};
+\node[db, below=of sel] (db) {MySQL 8 / SQLite\\10 tables, 7 views};
+\node[res, below left=6mm and -10mm of db] (dash) {Dashboard\\(GitHub Pages)};
+\node[res, below right=6mm and -10mm of db] (val) {Validation\\(96 checks)};
+\draw (src)--(acq); \draw (acq)--(std); \draw (std)--(qg); \draw (qg)--(sel); \draw (sel)--(db);
+\draw (db)--(dash); \draw (db)--(val);
+\node[draw, dashed, rounded corners, fit=(acq)(db), inner sep=2.5mm, label={[font=\scriptsize]east:\rotatebox{90}{\texttt{run\_pipeline.py}}}] {};
+\end{tikzpicture}
+\caption{Pipeline architecture. GitHub Actions runs it on every change and commits the outputs.}\label{fig:arch}
+\end{figure}
+
+\subsection{Quality gate}
+Algorithm~\ref{alg:gate} applies record-level checks (required fields, format issues found during
+standardization, foreign keys against the registries, country consistency between indicator and geography,
+non-negative values, percent~$\le 100$, year range). It then checks duplicates at the grain: exact
+duplicates are collapsed, but \emph{conflicting} duplicates are all quarantined because the system cannot
+choose between them without a human decision. Finally, component reconciliation checks that the published
+ESKD total equals hemodialysis + peritoneal dialysis + pre-emptive transplant for each dataset, geography
+and year. While parsing the CIHI tables, the parsers also check that the four donor-type columns add up to
+each province's published total and that the provinces add up to the Canada row.
+
+\begin{algorithm}[t]
+\caption{Quality gate}\label{alg:gate}
+\small
+\begin{algorithmic}[1]
+\Require standardized records $R$, registries $\mathcal{S}, \mathcal{I}$
+\Ensure approved $A$, quarantined $R_q$, issue log $Q$
+\For{$r \in R$}
+  \State $E \gets$ violated record rules of $r$ \Comment{fields, format, FK, range}
+  \If{$E \neq \emptyset$} \State $R_q \gets R_q \cup \{r\}$; log $E$ as critical
+  \Else \State $A \gets A \cup \{r\}$; \textbf{if} $r.v=\bot$ \textbf{then} log warning \EndIf
+\EndFor
+\For{each grain group $B \subseteq A$ with $|B|>1$}
+  \If{$|\{b.v : b \in B\}|=1$} keep one $b$; log info
+  \Else \ $A \gets A \setminus B$; $R_q \gets R_q \cup B$; log critical \EndIf
+\EndFor
+\State reconcile component totals; quarantine failures
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Source selection}
+Overlapping releases are kept, because discarding them would lose provenance and hide revisions.
+Algorithm~\ref{alg:sel} groups approved observations by measure key and flags the one from the source with
+the highest priority as the reporting source. Priorities favour series with consistent definitions over a
+long period (the CIHI annual statistics, then the historical volumes, the dialysis tables and the summary
+tables). If the values in a group differ, a \emph{cross-release revision} warning is logged with all the
+values, so that a revision is visible to analysts and reviewers.
+
+\begin{algorithm}[t]
+\caption{Source selection}\label{alg:sel}
+\small
+\begin{algorithmic}[1]
+\Require approved $A$, priority $\pi: D \to \mathbb{N}$
+\For{each measure-key group $B \subseteq A$}
+  \State sort $B$ by $\pi(b.d)$; set $b_1.\mathit{rep} \gets 1$, others $0$
+  \If{$|\{b.v : b\in B, b.v\neq\bot\}| > 1$} log revision $\{(b.d,b.v)\}$
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Same-release change and comparability gating}
+\texttt{vw\_yoy\_change} computes, per measure, the previous year, value and dataset with \texttt{LAG} over a
+window ordered by year, and returns a change only if constraint C4 holds. Otherwise it returns the reason
+(``previous year not reported'', ``previous value zero or missing'', or ``previous year from a different source
+release''), which the dashboard shows in place of a percentage.
+
+The comparison rule table has six proposed Canada--U.S. pairs. Each rule records three checks (definition
+and population, unit and denominator, period and coverage) and a decision. Two pairs are compatible (deceased
+and living donors per million, 2024), one is qualified (kidney transplants per million, because counting
+rules differ slightly), and three are incompatible: wait-list size (a December~31 snapshot in Canada versus
+everyone listed during the year in the U.S.), mortality while waiting (count versus rate per patient-year),
+and time to transplant (no comparable public measure). The view returns NULL values for incompatible rules,
+so they cannot appear as numbers anywhere.
+
+\subsection{Derived rates}
+Per-million rates are derived as $v_{i,g,t}\,/\,P_{g,t}\times 10^6$, where $P_{g,t}$ is the July~1 population.
+Population estimates pass through the same duplicate check: two different Canada totals for July~1, 2023
+(a derived value from the 2024 release and the exact value) are detected, and the derived one is
+quarantined. Every derived row stores its formula and inputs as evidence.
+
+% ======================================================================================================
+\section{Theoretical Analysis}\label{sec:theory}
+
+\textbf{Complexity.} Let $n=|R|$. Record checks are $O(1)$ per record with hash lookups into the registries.
+Grouping by grain and by measure key uses hash maps, so the gate and selection run in $O(n)$ expected time
+plus $O(m\log m)$ to sort each group of size $m$ by priority; since $m \le |D|$ is bounded by the number of
+releases, the total is $O(n)$. The \texttt{LAG} window in \texttt{vw\_yoy\_change} needs a sort per
+partition, $O(n\log n)$. The post-load reconciliation issues one lookup per approved record; with an index on
+the full grain this is $O(n\log n)$. Section~\ref{sec:eval} shows that the database did not always choose
+that index.
+
+\textbf{Invariants.} (1)~\emph{C2 holds by construction}: Algorithm~\ref{alg:sel} sets exactly one
+$\mathit{rep}=1$ per measure-key group, and \texttt{vw\_observation\_report} filters on it; the validation
+query ``more than one reporting source for the same measure'' returns zero rows. (2)~\emph{C3 holds in the
+database}: the CHECK constraint couples status and nullness, so a zero-filled ``missing'' value is rejected at
+insert time (a unit test confirms this). (3)~\emph{C4 holds in the view}: change is NULL unless the previous
+row in the window has the same dataset, the consecutive year and a positive value. (4)~\emph{C6}: all writes
+run in one transaction; on any reconciliation failure the transaction is rolled back and the failure is
+logged in \texttt{etl\_run}.
+
+\textbf{Queueing estimate.} Average time on the wait-list is not published as open data. Little's
+law~\cite{little1961}, $L=\lambda W$, gives a first-order estimate from the counts we do have: with $L$ the
+number of patients waiting and $\lambda$ the yearly outflow from the list (deceased-donor transplants plus
+deaths plus withdrawals), $W = L/\lambda$. The estimate assumes a steady state, which is only approximate,
+because the list grew in 2025. It also counts only time on the list, not time on dialysis before listing.
+Section~\ref{sec:findings} reports it with these caveats.
+
+% ======================================================================================================
+\section{System Implementation}\label{sec:impl}
+
+The pipeline is about 2,600 lines of commented Python 3 (pandas, openpyxl, Requests, BeautifulSoup,
+PyMySQL). Each module header lists the requirement IDs (FR/NFR) it implements. The same SQL is used for
+MySQL~8 (InnoDB, \texttt{utf8mb4}) and SQLite, apart from type names. One loader function writes both engines
+through DB-API with bound parameters. Credentials come from environment variables or a git-ignored
+\texttt{.env} file.
+
+\textbf{Reproducibility.} \texttt{python run\_pipeline.py} rebuilds everything; \texttt{--offline} uses the
+stored files. On every push, a GitHub Actions workflow starts a MySQL~8.0 service container, downloads the
+CIHI workbooks, compares every workbook cell with the stored extract, loads MySQL and SQLite, compares the two
+engines table by table, runs 25 unit tests and commits the regenerated outputs. A bug found this way is
+described in Section~\ref{sec:eval}. The workflow exits with an error if validation fails.
+
+\textbf{Dashboard.} The exporter writes one HTML file (about 0.8~MB) with the data embedded. It needs no
+server and no installation, and it is served by GitHub Pages. It has five pages (Overview, Provincial
+patterns, Donors \& wait-lists, Canada--U.S., Sources \& methods), year and province filters, a reset
+button, CSV export of the filtered data with source columns, and a search box over the indicator
+definitions. Every tile and table row links to its source (Fig.~\ref{fig:dash}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{ug_overview_filtered.png}
+\caption{Dashboard overview filtered to Ontario. Tiles show the value, unit, year and source; living donors
+are ``Not reported'' because CIHI does not publish them by province.}\label{fig:dash}
+\end{figure}
+
+\textbf{Scalability considerations.} The data are small, but the model is designed to grow: adding a source
+means adding a registry entry and a parser, not a new table, and the views are independent of the number of
+indicators. Section~\ref{sec:eval} tests behaviour at up to 200 times the current volume.
+
+% ======================================================================================================
+\section{Experimental Evaluation}\label{sec:eval}
+
+\subsection{Setup}
+Experiments ran on a Linux virtual machine (Python 3.13, SQLite 3.53) using the offline copies of all
+sources; the MySQL results come from the GitHub Actions runner (Ubuntu 26.04, MySQL 8.0.46). Timings are
+medians of five runs. The script \texttt{experiments/run\_experiments.py} reproduces every number in this
+section and writes \texttt{experiments/results.json}.
+
+\textbf{Dataset.} 666 staged numeric records from 12 loaded sources; after the gate and derivation, 675
+approved observations (including 9 derived per-million rates), 1 quarantined record and 88 logged issues
+(99 when the live workbooks are also compared with the extracts).
+
+\textbf{Baseline.} A \emph{naive integration} that loads every parsed value, sums or compares whatever
+shares a measure key, and computes change from consecutive years regardless of source. This is what our
+Sprint~3 spreadsheet and prototype workflow did. Each ablation removes one rule from the full system.
+
+\textbf{Metrics.} Correctness: validation checks passed, reconciliation results, and agreement between
+engines. Effect of each rule: number of affected measures and size of the error. Efficiency: wall time per
+stage, rows per second, and query latency.
+
+\subsection{Effectiveness}
+The independent validator recomputes 96 figures directly from the raw files (CIHI annual values, ESKD
+totals, year-over-year changes, 31 provincial and national values read from the workbook cells, the four
+``provinces add up to Canada'' checks, per-million rates and U.S. values) and compares them with the
+database view and the dashboard data. All 96 agree. The first run of the validator found a real defect:
+SQLite integer division set nine year-over-year changes to zero. The view was corrected
+(\texttt{* 1.0}) before release.
+
+The parsers' internal checks passed for every province: the four donor types add up to the published total,
+and the provinces add up to Canada (1,869 kidney transplants and 3,037 patients waiting in 2025; 1,861 and
+2,834 in 2024). On GitHub, all 11 sheets of the five live workbooks matched the stored extracts cell for
+cell. This comparison first reported 160 differences in one sheet. The cause was pandas reading the literal
+``n/a'' cells as blanks; reading them as text fixed it, and no data value had differed. The MySQL load gave
+the same row counts as SQLite for all 10 tables and 7 views, the same value totals for all 41 indicators, and
+zero orphan keys or duplicates.
+
+\begin{table}[t]
+\caption{Ablation: what each rule prevents on the real data}\label{tab:ablation}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+\toprule
+Rule removed & Effect without the rule \\ \midrule
+Source selection & 61 measure keys get 2--4 reporting values (69 extra rows); 16 of them disagree; summing
+them inflates 2023 deceased donors by 299.9\% \\
+Same-release change guard & 99 of 428 year-over-year values would compare different releases, e.g.\ +2.5\%
+for kidney transplants 2024$\to$2025 using historical 1,823 as base, versus +0.4\% from the same table
+definition (1,861) \\
+NULL for missing & 10 CIHI ``---'' cells (Quebec ESKD counts and rates, 2015--2019) would load as 0 \\
+Duplicate quarantine & The derived 2023 Canada population (40,083,484) could replace the exact estimate
+(40,097,761) as a rate denominator \\
+Comparison gating & 3 of 6 Canada--U.S. pairs (wait-list, mortality, time to transplant) would show
+non-comparable numbers \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation}
+Table~\ref{tab:ablation} shows what each rule prevents. The largest effects come from overlapping releases:
+CIHI reports the same national measures in up to four products, so a naive sum is wrong by up to a factor of
+four. Even where values agree, a naive integration doubles row counts. Revisions are small but real: 16
+measures differ between releases (for example 2023 deceased donors, 951 versus 950; 2024 deceased-donor
+kidney transplants, 1,329 versus 1,370). Without the release guard they would show up as spurious change.
+
+\subsection{Efficiency}
+A full offline run takes 48--59~ms in total (median of five): acquisition 3.4~ms, standardization 2.2~ms,
+quality gate and source selection 1.4~ms, rate derivation 0.5~ms, transactional SQLite load with
+reconciliation 22--30~ms, dashboard export 9.8~ms and validation 10.9~ms. On GitHub Actions, the complete
+online job (downloads, MySQL load, tests) takes about 40~s, most of it spent installing packages and
+starting MySQL. In the browser, the dashboard pages render in 24--395~ms (target: 10~s), measured with
+Playwright.
+
+\subsection{Scalability}
+To study growth, we replicated the approved observations into distinct population groups, from $1\times$
+(675 rows) to $200\times$ (135,000 rows), and measured each stage (Fig.~\ref{fig:scal}, Table~\ref{tab:scal}).
+The quality gate scales linearly at 0.2--0.5 million records per second. Two operations scale
+super-linearly, and the query plans explain why:
+\begin{itemize}
+\item \emph{Post-load reconciliation} (25.6~s at $200\times$). SQLite answers each lookup with the unique
+index on \texttt{(indicator, geography, period)} and then filters on category. Because the copies differ
+only by category, each lookup scans all copies, so the cost grows with $n\cdot s$ for $s$ copies. A single
+set-based comparison (one join between the loaded and approved rows) would avoid this.
+\item \texttt{vw\_kpi\_latest} (9.0~s at $200\times$) joins the report view to a grouped subquery on
+non-indexed derived columns. Rewriting it with \texttt{ROW\_NUMBER()} over the same partitions returns the
+same rows (30,400 at $200\times$) in 117~ms, 77 times faster.
+\end{itemize}
+The dashboard's filtered query uses \texttt{ix\_obs\_filter} and stays under 0.5~ms; without the index it
+is 10 times slower (4.9~ms). At the current data size every operation takes under 35~ms, so neither
+bottleneck affects users today. Both rewrites are listed as future work.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=\columnwidth, height=5.0cm, xlabel={Observations loaded}, ylabel={Time (ms)},
+  legend style={font=\tiny, at={(0.02,0.98)}, anchor=north west, draw=none, fill=none},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}, grid=major, grid style={gray!25}]
+\addplot+[mark=o] coordinates {(675,1.4) (6750,16.7) (33750,118.6) (67500,228.2) (135000,631.5)};
+\addlegendentry{Quality gate}
+\addplot+[mark=square] coordinates {(675,32.6) (6750,101.9) (33750,1550.4) (67500,6347.1) (135000,25640.1)};
+\addlegendentry{Load + reconciliation}
+\addplot+[mark=triangle] coordinates {(675,0.68) (6750,16.67) (33750,434.33) (67500,1807.71) (135000,9043.22)};
+\addlegendentry{\texttt{vw\_kpi\_latest}}
+\addplot+[mark=diamond] coordinates {(675,0.77) (6750,4.57) (33750,26.23) (67500,60.34) (135000,116.82)};
+\addlegendentry{KPI, \texttt{ROW\_NUMBER} rewrite}
+\addplot+[mark=x] coordinates {(675,1.42) (6750,8.57) (33750,53.41) (67500,106.26) (135000,213.51)};
+\addlegendentry{\texttt{vw\_yoy\_change} (LAG)}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Scalability on synthetic replicas of the real data (SQLite).}\label{fig:scal}
+\end{figure}
+
+\begin{table}[t]
+\caption{Scalability results (ms, median of 5 queries)}\label{tab:scal}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Rows & Gate & Load & KPI view & KPI rewrite & YoY & Filter (no idx) \\ \midrule
+675 & 1.4 & 33 & 0.7 & 0.8 & 1.4 & 0.01 (0.02) \\
+6,750 & 16.7 & 102 & 16.7 & 4.6 & 8.6 & 0.03 (0.18) \\
+33,750 & 119 & 1,550 & 434 & 26.2 & 53.4 & 0.12 (1.03) \\
+67,500 & 228 & 6,347 & 1,808 & 60.3 & 106 & 0.22 (2.58) \\
+135,000 & 632 & 25,640 & 9,043 & 117 & 214 & 0.47 (4.92) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+% ======================================================================================================
+\section{Findings}\label{sec:findings}
+
+All figures below come from the integrated database and the cited CIHI and OPTN/SRTR sources.
+
+\textbf{Transplants grew; the wait-list did not shrink.} Kidney transplants in Canada rose from 1,239 in 2010 to
+1,869 in 2025 (+51\%), driven by deceased-donor transplants (746 to 1,366, +83\%). Living-donor kidney
+transplants stayed between about 400 and 545 a year (493 in 2010, 503 in 2025) and fell to 399 in 2020
+(Fig.~\ref{fig:trend})~\cite{cihi_hist,cihi_sum2025}. Between December~31, 2024 and 2025 the kidney wait-list
+grew 7.2\% (2,834 to 3,037), while transplants measured with the same table definition rose 0.4\% (1,861 to
+1,869)~\cite{cihi_sum2024,cihi_sum2025}. In 2025, 74 patients died while waiting and 216 were withdrawn.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=4.4cm, xmin=2009.5, xmax=2025.5, ymin=0, ymax=2200,
+  xtick={2010,2013,2016,2019,2022,2025}, x tick label style={/pgf/number format/1000 sep={}},
+  ylabel={Kidney transplants}, tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={font=\tiny, at={(0.02,0.98)}, anchor=north west, draw=none, fill=none}, grid=major, grid style={gray!25}]
+\addplot+[mark=*, mark size=1pt] coordinates {(2010,746)(2011,782)(2012,843)(2013,827)(2014,893)(2015,988)(2016,1167)(2017,1237)(2018,1157)(2019,1190)(2020,1060)(2021,1107)(2022,1251)(2023,1498)(2024,1329)(2025,1366)};
+\addlegendentry{Deceased donor}
+\addplot+[mark=square*, mark size=1pt] coordinates {(2010,493)(2011,457)(2012,462)(2013,527)(2014,485)(2015,489)(2016,477)(2017,474)(2018,492)(2019,544)(2020,399)(2021,509)(2022,486)(2023,514)(2024,494)(2025,503)};
+\addlegendentry{Living donor}
+\end{axis}
+\end{tikzpicture}
+\caption{Kidney-only transplants in Canada by donor type (2010--2024: CIHI historical volumes; 2025: CIHI
+2025 summary tables).}\label{fig:trend}
+\end{figure}
+
+\textbf{Estimated time on the list.} With $L=3{,}037$ patients waiting and an outflow of
+$\lambda = 1{,}366 + 74 + 216 = 1{,}656$ per year, Little's law gives $W \approx 1.8$ years on the list. Using
+only the 1,992 patients with active status, it gives 1.2 years. Because the list is growing, these values are
+likely lower bounds, and time on dialysis before listing is not included.
+
+\textbf{Provinces differ by a factor of three.} Table~\ref{tab:prov} gives, for the seven provinces that
+perform kidney transplants (by province of treatment), the ratio of patients waiting to transplants
+performed in 2025. Nova Scotia (1.1) and British Columbia (1.4) had the shortest queues relative to their
+activity; Saskatchewan (3.6) and Manitoba (3.7) the longest. Deaths while waiting per 100 listed ranged from 0
+to 3.2. These counts are small, so single-year differences should be read with caution.
+
+\begin{table}[t]
+\caption{Kidney wait-list and transplants by province of treatment, 2025~\cite{cihi_sum2025}}\label{tab:prov}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Province & Transplants & Waiting & Ratio & $W$ (yrs) & Deaths/100 \\ \midrule
+Nova Scotia & 112 & 121 & 1.08 & 1.3 & 0.0 \\
+British Columbia & 347 & 479 & 1.38 & 1.4 & 1.5 \\
+Ontario & 772 & 1,109 & 1.44 & 1.8 & 3.2 \\
+Quebec & 331 & 583 & 1.76 & 1.9 & 2.9 \\
+Alberta & 213 & 399 & 1.87 & 2.0 & 2.3 \\
+Saskatchewan & 29 & 103 & 3.55 & 4.7 & 0.0 \\
+Manitoba & 65 & 243 & 3.74 & 3.5 & 2.5 \\ \midrule
+Canada & 1,869 & 3,037 & 1.62 & 1.8 & 2.4 \\ \bottomrule
+\end{tabular}\\[2pt]
+\scriptsize $W$: Little's-law estimate, waiting $/$ (deceased-donor transplants + deaths + withdrawals).
+\end{table}
+
+\textbf{Canada and the U.S.} For the comparable measures in 2024, Canada had 21.7 deceased donors per million
+population versus 50.0 in the U.S. (2.3 times as many), and 14.3 versus 20.7 living donors per million. On the
+qualified measure, kidney transplants per million, Canada had 44.2 and the U.S. 83.8
+\cite{cihi_hist,srtr2024,statcan2024,census2024}. Wait-list size, mortality while waiting and time to transplant
+were not compared, because their definitions differ.
+
+\textbf{Demand.} In the CORR 2015--2024 tables, new ESKD patients starting treatment (excluding Quebec) fell from
+6,250 in 2020 to 6,069 in 2024, or from 212.0 to 188.3 per million~\cite{cihi_dial}. In 2023, 181 of 6,243 new
+patients (2.9\%) received a transplant before needing dialysis~\cite{cihi_annual}. Most new patients start on dialysis, and the transplant wait-list is only part of the
+demand.
+
+% ======================================================================================================
+\section{Team Involvement and Project Organization}\label{sec:team}
+
+The project ran as five two-week Agile sprints on a public ClickUp board, with tasks written against the
+requirement IDs of the requirements document (D.4.1), MoSCoW priorities, and a Definition of Done tied to
+the acceptance criteria (AC-01--AC-14).
+
+\begin{table}[t]
+\caption{Sprints, owners and increments}\label{tab:sprints}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+Sprint & Main work (owner) & Increment \\ \midrule
+1 (wk 1--2) & Scope and metrics (Reid); source identification and staging (Yang) & D.1 proposal, approved Oct 4 \\
+2 (wk 3--4) & Policy scraper (Zhang); MySQL DDL (Yang); requirements, 15 FR / 6 NFR (Reid) & D.4.1, Oct 23 \\
+3 (wk 5--6) & Unit tests and Streamlit prototype (Zhang, Yang); schema refactor (Yang); design (Reid, Yang) & D.4.2, D.3.1 \\
+4 (wk 7--8) & Real-data pipeline, quality gate, loaders, dashboard (Zhang, with AI assistance) & Working system \\
+5 (wk 9--10) & Validation, MySQL verification, deployment, documentation (Zhang, with AI assistance); review (team) & D.4.3--D.4.5, D.5 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Roles.} Claudine Reid (data analyst and project manager) owned scope, the comparable metrics,
+the requirements document and coordination. Puhua Yang (data engineer) owned source identification, the
+database schema and its normalization. Haowei Zhang (dashboard developer) owned the repository, scraping,
+testing, the dashboard and deployment. Table~\ref{tab:sprints} summarizes the sprints.
+
+\textbf{Inspect and adapt.} Three change requests were recorded. CR-01 replaced a planned OPTN JSON API, which
+does not exist for public aggregates, with data taken from the SRTR report. CR-02 added a web dashboard that
+needs no Power BI licence; the Power BI path remains possible through the same views. CR-03 allowed the CIHI
+workbooks to be read from verified extracts when they cannot be downloaded. The midterm prototype used
+synthetic data; in Sprint~4 it was replaced entirely with cited public data.
+
+% ======================================================================================================
+\section{Related Work}\label{sec:related}
+
+\textbf{Data integration and cleaning.} Classic surveys classify data-quality problems by single versus
+multiple sources and schema versus instance level~\cite{rahm2000}. Chu et al.\ review error detection and
+repair~\cite{chu2016}, and Dong and Srivastava discuss integration of many overlapping sources, including
+the need to choose between conflicting values~\cite{dong2013}. Our setting is the multi-source,
+instance-level case with overlapping releases from the same publisher. Rather than fuse conflicting values
+automatically, we keep all of them with provenance, pick one by an explicit priority and log every
+disagreement, because in public health reporting the choice must be explainable.
+
+\textbf{Provenance.} Why- and where-provenance~\cite{buneman2001} and surveys of provenance in scientific
+workflows~\cite{simmhan2005} motivate recording the origin of each value. We record a coarse but practical
+form, namely dataset, release, retrieval date, file hash and the source cell or sentence, at the granularity
+of each observation. This is enough to trace every dashboard number back to a published table.
+
+\textbf{Data validation.} Systems such as Deequ~\cite{schelter2018} and the data validation work of Breck et
+al.~\cite{breck2019} declare constraints on datasets and check them automatically. Our quality gate follows
+the same idea on a small scale, adding domain-specific reconciliations (component totals, provinces summing
+to Canada) and enforcing the most important rules a second time as database constraints.
+
+\textbf{Dimensional modelling and reporting.} Star schemas~\cite{kimball2013} are common for dashboards. Our
+midterm prototype used one, but a single fact table per measure family did not handle measures that differ in
+unit, period type and population. The observation model generalizes the fact table with an indicator
+dimension that carries the definition and aggregation rule, similar to statistical data models.
+
+\textbf{Transplant data.} CIHI and SRTR publish national reports and data
+tables~\cite{cihi_sum2025,srtr2024}, and clinical studies compare outcomes of transplantation and
+dialysis~\cite{wolfe1999,tonelli2011}. Our contribution is the data management around these public
+releases (release-level provenance and explicit comparability rules), not new clinical evidence.
+
+% ======================================================================================================
+\section{Discussion and Limitations}\label{sec:disc}
+
+\textbf{Coverage.} Provincial kidney values exist only for the seven provinces with transplant programs, only
+for 2024--2025, and by province of treatment, so they are not per-resident rates. Living donors and the ESKD
+treatment split are national only, and ESKD counts exclude Quebec.
+
+\textbf{Release choice.} Source priority is a documented judgement. Choosing the summary tables instead of
+the historical series would change 2024 national kidney transplants from 1,823 to 1,861. The dashboard shows
+the reporting source on every tile, and the revision log lists the alternatives.
+
+\textbf{U.S. data.} U.S. values were taken from report text because there is no open aggregate API. Several
+U.S. values are adult-only, and the U.S. population is published rounded to 0.1 million.
+
+\textbf{Causality.} The system describes patterns. It does not explain why waits differ, and the
+Little's-law estimate assumes a steady state.
+
+\textbf{Deployment.} MySQL is verified on every push in a throw-away container. A permanently hosted
+MySQL instance was not part of the scope; the committed SQLite file is the persistent database for readers.
+
+% ======================================================================================================
+\section{Conclusion and Future Work}\label{sec:concl}
+
+We integrated 13 public kidney transplant and population sources into a provenance-aware relational
+model. We enforced the rules that analysts usually apply informally: one reporting source per measure,
+change only within a release, missing values stored as NULL, and gated cross-country comparison. The
+system reproduces 96 of 96 published figures, gives the same results on MySQL and SQLite, and runs in
+under 60~ms. Ablations show that each rule prevents a measurable error, the largest being a 300\% inflation
+from summing overlapping releases. The integrated data show more kidney transplants than in 2010, a
+wait-list that grew 7.2\% in 2025, and three-fold differences between provinces in the ratio of patients
+waiting to transplants.
+
+Future work: (1)~replace per-row reconciliation with one set-based comparison and adopt the
+\texttt{ROW\_NUMBER} form of the latest-value view; (2)~add OPTN CSV exports and earlier provincial releases
+to extend the provincial series; (3)~use patient-level waiting-time data, if it becomes available under a
+data-sharing agreement, to validate the queueing estimate; and (4)~add scheduled runs so that new CIHI
+releases are picked up automatically.
+
+% ======================================================================================================
+\section*{Use of Generative AI (Statement Required by the Course)}
+In line with Section~C of the D.5 instructions, we state that the generative AI tool \emph{Claude}
+(Anthropic), used through the Claude desktop application, was used in this project by Haowei Zhang between
+November 28 and 29, 2026. It wrote and tested the D.4.3 application code, including the pipeline, schema,
+dashboard, experiments and GitHub workflows, and the D.4.4 and D.4.5 documents. It also drafted the text,
+tables and figures of this report. The prompts are listed in Appendix~A and, in their original language, in
+\texttt{paper/prompt\_log.md} in the repository. The AI tool was not used as a source of facts: every
+statistic is computed from the cited public sources by code in the repository, and every experiment can be
+re-run with \texttt{experiments/run\_experiments.py}. The team reviewed the content, is responsible for all of
+it, and will explain it during the presentation. Earlier deliverables (D.1--D.4.2, D.3.1, D.3.2) were
+submitted separately with their own declarations.
+
+% ======================================================================================================
+\begin{thebibliography}{00}
+\bibitem{wolfe1999} R.~A. Wolfe \emph{et al.}, ``Comparison of mortality in all patients on dialysis, patients on
+dialysis awaiting transplantation, and recipients of a first cadaveric transplant,'' \emph{N. Engl. J. Med.},
+vol.~341, no.~23, pp.~1725--1730, 1999.
+\bibitem{tonelli2011} M.~Tonelli \emph{et al.}, ``Systematic review: kidney transplantation compared with dialysis
+in clinically relevant outcomes,'' \emph{Am. J. Transplant.}, vol.~11, no.~10, pp.~2093--2109, 2011.
+\bibitem{cihi_sum2025} Canadian Institute for Health Information, ``Summary statistics on organ transplants,
+wait-lists, and donors, 2025 -- data tables,'' Ottawa, ON, 2026. [Online]. Available:
+\url{https://www.cihi.ca/en/summary-statistics-on-organ-transplants-wait-lists-and-donors}
+\bibitem{cihi_sum2024} Canadian Institute for Health Information, ``Summary statistics on organ transplants,
+wait-lists, and donors, 2024 -- data tables,'' Ottawa, ON, 2025. [Online]. Available:
+\url{https://www.cihi.ca/sites/default/files/document/corr-transplant-wait-list-donor-stats-2024-data-tables-en.xlsx}
+\bibitem{cihi_hist} Canadian Institute for Health Information, ``CanODT historical ODT volumes, 1981 to 2024 --
+data tables,'' Ottawa, ON, 2025. [Online]. Available:
+\url{https://www.cihi.ca/sites/default/files/document/historical-odt-volumes-1981-2024-data-tables-en.xlsx}
+\bibitem{cihi_dial} Canadian Institute for Health Information, ``Treatment of end-stage organ failure in Canada,
+CORR 2015 to 2024: dialysis and pre-emptive kidney transplant -- data tables,'' Ottawa, ON, 2025. [Online].
+Available: \url{https://www.cihi.ca/sites/default/files/document/dialysis-and-preemptive-kidney-transplant-2015-2024-data-tables-en.xlsx}
+\bibitem{cihi_annual} Canadian Institute for Health Information, ``Annual statistics on organ replacement in
+Canada, 2014 to 2023,'' Ottawa, ON, 2024. [Online]. Available:
+\url{https://www.cihi.ca/en/annual-statistics-on-organ-replacement-in-canada-2014-to-2023}
+\bibitem{cihi_vol} Canadian Institute for Health Information, ``Deceased donation, living donation and
+transplantation in Canada: summary volumes -- data tables,'' Ottawa, ON, 2025. [Online]. Available:
+\url{https://www.cihi.ca/sites/default/files/document/deceased-and-living-donation-transplantation-canada-2024-data-tables-en.xlsx}
+\bibitem{srtr2024} Scientific Registry of Transplant Recipients and Organ Procurement and Transplantation
+Network, ``OPTN/SRTR 2024 annual data report: kidney,'' U.S. Dept. of Health and Human Services, HRSA, 2026.
+[Online]. Available: \url{https://srtr.hrsa.gov/adr/2024/Kidney/}
+\bibitem{optn} Organ Procurement and Transplantation Network, ``National data,'' HRSA. [Online]. Available:
+\url{https://www.hrsa.gov/optn/data}
+\bibitem{statcan2023} Statistics Canada, ``Annual demographic estimates: Canada, provinces and territories, 2023,''
+Cat. no. 91-215-X, 2023. [Online]. Available: \url{https://www150.statcan.gc.ca/n1/pub/91-215-x/91-215-x2023002-eng.htm}
+\bibitem{statcan2024} Statistics Canada, ``Annual demographic estimates: Canada, provinces and territories, 2024,''
+Cat. no. 91-215-X, 2024. [Online]. Available: \url{https://www150.statcan.gc.ca/n1/pub/91-215-x/91-215-x2024001-eng.htm}
+\bibitem{census2024} U.S. Census Bureau, ``New 2024 population estimates show nation's population grew by about 1\%
+to 340.1 million since 2023,'' Dec. 2024. [Online]. Available:
+\url{https://www.census.gov/library/stories/2024/12/population-estimates.html}
+\bibitem{little1961} J.~D.~C. Little, ``A proof for the queuing formula: $L=\lambda W$,'' \emph{Oper. Res.},
+vol.~9, no.~3, pp.~383--387, 1961.
+\bibitem{rahm2000} E.~Rahm and H.~H. Do, ``Data cleaning: problems and current approaches,'' \emph{IEEE Data Eng.
+Bull.}, vol.~23, no.~4, pp.~3--13, 2000.
+\bibitem{chu2016} X.~Chu, I.~F. Ilyas, S.~Krishnan, and J.~Wang, ``Data cleaning: overview and emerging
+challenges,'' in \emph{Proc. ACM SIGMOD}, 2016, pp.~2201--2206.
+\bibitem{dong2013} X.~L. Dong and D.~Srivastava, ``Big data integration,'' \emph{Proc. VLDB Endow.}, vol.~6,
+no.~11, pp.~1188--1189, 2013.
+\bibitem{buneman2001} P.~Buneman, S.~Khanna, and W.-C. Tan, ``Why and where: a characterization of data
+provenance,'' in \emph{Proc. ICDT}, 2001, pp.~316--330.
+\bibitem{simmhan2005} Y.~L. Simmhan, B.~Plale, and D.~Gannon, ``A survey of data provenance in e-science,''
+\emph{SIGMOD Rec.}, vol.~34, no.~3, pp.~31--36, 2005.
+\bibitem{schelter2018} S.~Schelter, D.~Lange, P.~Schmidt, M.~Celikel, F.~Biessmann, and A.~Grafberger,
+``Automating large-scale data quality verification,'' \emph{Proc. VLDB Endow.}, vol.~11, no.~12,
+pp.~1781--1794, 2018.
+\bibitem{breck2019} E.~Breck, N.~Polyzotis, S.~Roy, S.~E. Whang, and M.~Zinkevich, ``Data validation for machine
+learning,'' in \emph{Proc. MLSys}, 2019.
+\bibitem{kimball2013} R.~Kimball and M.~Ross, \emph{The Data Warehouse Toolkit: The Definitive Guide to
+Dimensional Modeling}, 3rd~ed. Indianapolis, IN, USA: Wiley, 2013.
+\end{thebibliography}
+
+% ======================================================================================================
+\appendices
+\section{Prompt Log (English Translation)}\label{app:prompts}
+\footnotesize
+The prompts given to Claude, in order. The original Chinese wording is in \texttt{paper/prompt\_log.md}.
+Items marked (S) are summaries of an earlier part of the same conversation; the full text is in the
+conversation history.
+\begin{enumerate}
+\item (S) Build the D.4.3 application in English: repository structure; commented Python pipeline (CIHI,
+OPTN/SRTR, scraping, provenance, quality checks, quarantine, MySQL loader with SQLite fallback, validation);
+schema and connection guide; real public data with URLs and no fabrication; a shareable dashboard with filters,
+reset, export, Canada--U.S. comparability and sources; an AC-01--AC-14 test log; a submission PDF.
+\item ``I give you all permissions; take the most reasonable steps automatically.''
+\item (S) Six steps, reporting after each and stopping for logins: download the five pending CIHI files
+(``tell me which file cannot be downloaded; do not fabricate data''); create the public repository; enable GitHub
+Pages and check the filters; create a public ClickUp link and list differences from the sprint document
+(``do not change anything on your own''); update the PDF links; check all links logged out and give a
+checklist.
+\item ``You can operate my computer's browser directly; it logs in automatically; then finish the remaining
+steps yourself.''
+\item ``Chinese.'' \quad ``I give you permission to operate.'' \quad ``I have logged in to everything;
+continue.'' \quad ``Continue.'' \quad ``Summarize for me in Chinese.''
+\item ``Where do I drag these files?'' \quad ``Done; carry on.''
+\item (Pasted the Brightspace D.4.3 instructions) ``Can I take it that this assignment now meets all
+requirements and I can submit the two files you gave me?''
+\item ``Please take care of these three items.'' (ClickUp alignment, MySQL test, PDF cover check)
+\item ``Leave those two for now. Just confirm I can submit this project to Brightspace, and do a final check
+that there are no obvious AI traces.'' The tool replied that it would not disguise AI authorship and advised
+following the course policy and disclosing AI use.
+\item ``Give me the files I need to upload.'' \quad ``So I only upload this one, right?''
+\item (Attached the D.4 instructions) ``Now go and complete this assignment.'' \quad ``Can't you upload it
+for me directly?''
+\item ``My name is Haowei Zhang. Sign my name and leave the others blank, then put all finished files together
+for me (and note which file needs signatures).'' \quad ``What is this file description?''
+\item (Attached the D.5 instructions) ``Now go and complete the final report.''
+\end{enumerate}
+
+\section{Artifacts}
+\footnotesize
+Repository: \url{https://github.com/Rayne-Zhang/kidney-transplant-wait-time-analysis} (release v1.0.0).
+Dashboard: \url{https://rayne-zhang.github.io/kidney-transplant-wait-time-analysis/dashboard/}.
+Project board: \url{https://sharing.clickup.com/90141697041/l/h/6-901423111570-1/e44da8875c4c80c}.
+Experiments: \texttt{experiments/run\_experiments.py}, results in \texttt{experiments/results.json}.
+Requirements, design, deployment and user documents: \texttt{docs/}.
+
+\end{document}
