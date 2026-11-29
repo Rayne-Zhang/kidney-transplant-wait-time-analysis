@@ -17,6 +17,7 @@ donor, dialysis and wait-list indicators for Canada (CIHI), benchmarks them agai
 | **Requirements / design** | [`docs/deliverables/`](docs/deliverables/) (D.1, D.4.1, D.4.2, D.3.1) |
 | **Deployment document (D.4.4)** | [`docs/deployment_document.md`](docs/deployment_document.md) |
 | **User guide (D.4.5)** | [`docs/user_guide.md`](docs/user_guide.md) |
+| **Final report (D.5)** | [`paper/final_report.pdf`](paper/final_report.pdf) – IEEE format; source `paper/final_report.tex`; AI prompt log [`paper/prompt_log.md`](paper/prompt_log.md) |
 | **Database connection** | [`docs/database_connection.md`](docs/database_connection.md) – MySQL 8 verified ([`mysql_run.txt`](docs/test_evidence/mysql_run.txt)) |
 | **Acceptance tests** | [`docs/acceptance_test_log.md`](docs/acceptance_test_log.md) (AC-01 – AC-14) |
 | **Validation (AC-05)** | [`docs/validation_report.md`](docs/validation_report.md) – 96/96 checks pass |
