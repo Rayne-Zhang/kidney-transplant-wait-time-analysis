@@ -1,0 +1,48 @@
+# Builds the documentation assets on GitHub (D.4.4 Deployment Document, D.4.5 User Guide):
+#   1. takes the three User Guide screenshots from the built dashboard (tests/doc_screenshots.js);
+#   2. renders docs/deployment_document.md and docs/user_guide.md to PDF (docs/tools/md_to_pdf.py);
+#   3. commits the images and PDFs, so the repository always holds the current documents.
+name: Documentation assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "docs/deployment_document.md"
+      - "docs/user_guide.md"
+      - "docs/tools/**"
+      - "tests/doc_screenshots.js"
+      - ".github/workflows/docs.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install tools
+        run: |
+          pip install reportlab pillow
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: User Guide screenshots
+        run: node tests/doc_screenshots.js
+      - name: Render PDFs
+        run: python docs/tools/md_to_pdf.py
+      - name: Commit documentation assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/test_evidence/ug_*.png docs/deliverables/D4.4_Deployment_Document.pdf docs/deliverables/D4.5_User_Guide.pdf
+          git diff --cached --quiet || git commit -m "Docs: regenerate User Guide screenshots and D.4.4/D.4.5 PDFs"
+          git pull --rebase -X theirs origin main
+          git push
