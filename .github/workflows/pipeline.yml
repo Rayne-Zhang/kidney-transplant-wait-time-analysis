@@ -45,4 +45,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A data/raw/cihi data/processed data/quarantine/quarantine_latest.csv dashboard docs/validation_report.md
           git diff --cached --quiet || git commit -m "Pipeline run: regenerate database, dashboard and validation report"
+          git pull --rebase -X theirs origin main
           git push
