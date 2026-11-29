@@ -1,0 +1,8 @@
+# Python 3.10+ (tested on 3.13)
+pandas>=2.0          # Excel/CSV handling (CIHI data tables)
+openpyxl>=3.1        # .xlsx reader used by pandas
+requests>=2.31       # HTTPS acquisition + scraping (FR-01)
+beautifulsoup4>=4.12 # HTML parsing of provincial policy pages (FR-01, FR-14)
+PyMySQL>=1.1         # MySQL 8 connector (FR-05); not needed for the SQLite fallback
+pytest>=8.0          # automated tests
+# sqlite3, csv, json, hashlib are in the standard library

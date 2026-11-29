@@ -1,0 +1,97 @@
+check_id,requirement,description,expected_recalculated,database_view,dashboard_json,result
+V-01,AC-05,CA Deceased donors 2014 (raw table value),591.0,591.0,591,PASS
+V-02,AC-05,CA Deceased donors 2015 (raw table value),649.0,649.0,649,PASS
+V-03,AC-05,CA Deceased donors 2016 (raw table value),760.0,760.0,760,PASS
+V-04,AC-05,CA Deceased donors 2017 (raw table value),803.0,803.0,803,PASS
+V-05,AC-05,CA Deceased donors 2018 (raw table value),762.0,762.0,762,PASS
+V-06,AC-05,CA Deceased donors 2019 (raw table value),820.0,820.0,820,PASS
+V-07,AC-05,CA Deceased donors 2020 (raw table value),731.0,731.0,731,PASS
+V-08,AC-05,CA Deceased donors 2021 (raw table value),736.0,736.0,736,PASS
+V-09,AC-05,CA Deceased donors 2022 (raw table value),827.0,827.0,827,PASS
+V-10,AC-05,CA Deceased donors 2023 (raw table value),951.0,951.0,951,PASS
+V-11,AC-05,CA Living donors 2014 (raw table value),553.0,553.0,553,PASS
+V-12,AC-05,CA Living donors 2015 (raw table value),563.0,563.0,563,PASS
+V-13,AC-05,CA Living donors 2016 (raw table value),544.0,544.0,544,PASS
+V-14,AC-05,CA Living donors 2017 (raw table value),535.0,535.0,535,PASS
+V-15,AC-05,CA Living donors 2018 (raw table value),555.0,555.0,555,PASS
+V-16,AC-05,CA Living donors 2019 (raw table value),614.0,614.0,614,PASS
+V-17,AC-05,CA Living donors 2020 (raw table value),490.0,490.0,490,PASS
+V-18,AC-05,CA Living donors 2021 (raw table value),594.0,594.0,594,PASS
+V-19,AC-05,CA Living donors 2022 (raw table value),576.0,576.0,576,PASS
+V-20,AC-05,CA Living donors 2023 (raw table value),594.0,594.0,594,PASS
+V-21,AC-05,CA Transplants 2014 (raw table value),2359.0,2359.0,2359,PASS
+V-22,AC-05,CA Transplants 2015 (raw table value),2517.0,2517.0,2517,PASS
+V-23,AC-05,CA Transplants 2016 (raw table value),2834.0,2834.0,2834,PASS
+V-24,AC-05,CA Transplants 2017 (raw table value),2930.0,2930.0,2930,PASS
+V-25,AC-05,CA Transplants 2018 (raw table value),2785.0,2785.0,2785,PASS
+V-26,AC-05,CA Transplants 2019 (raw table value),3016.0,3016.0,3016,PASS
+V-27,AC-05,CA Transplants 2020 (raw table value),2594.0,2594.0,2594,PASS
+V-28,AC-05,CA Transplants 2021 (raw table value),2752.0,2752.0,2752,PASS
+V-29,AC-05,CA Transplants 2022 (raw table value),2886.0,2886.0,2886,PASS
+V-30,AC-05,CA Transplants 2023 (raw table value),3369.0,3369.0,3369,PASS
+V-31,AC-05,CA incident ESKD total 2014 = HD + PD + pre-emptive Tx,5242.0,5242.0,5242,PASS
+V-32,AC-05,CA incident ESKD total 2015 = HD + PD + pre-emptive Tx,5510.0,5510.0,5510,PASS
+V-33,AC-05,CA incident ESKD total 2016 = HD + PD + pre-emptive Tx,5656.0,5656.0,5656,PASS
+V-34,AC-05,CA incident ESKD total 2017 = HD + PD + pre-emptive Tx,5704.0,5704.0,5704,PASS
+V-35,AC-05,CA incident ESKD total 2018 = HD + PD + pre-emptive Tx,6035.0,6035.0,6035,PASS
+V-36,AC-05,CA incident ESKD total 2019 = HD + PD + pre-emptive Tx,6187.0,6187.0,6187,PASS
+V-37,AC-05,CA incident ESKD total 2020 = HD + PD + pre-emptive Tx,6246.0,6246.0,6246,PASS
+V-38,AC-05,CA incident ESKD total 2021 = HD + PD + pre-emptive Tx,6170.0,6170.0,6170,PASS
+V-39,AC-05,CA incident ESKD total 2022 = HD + PD + pre-emptive Tx,6089.0,6089.0,6089,PASS
+V-40,AC-05,CA incident ESKD total 2023 = HD + PD + pre-emptive Tx,6243.0,6243.0,6243,PASS
+V-41,AC-05,CA deceased donors YoY % change 2015,9.81,9.81,9.81,PASS
+V-42,AC-05,CA deceased donors YoY % change 2016,17.1,17.1,17.1,PASS
+V-43,AC-05,CA deceased donors YoY % change 2017,5.66,5.66,5.66,PASS
+V-44,AC-05,CA deceased donors YoY % change 2018,-5.11,-5.11,-5.11,PASS
+V-45,AC-05,CA deceased donors YoY % change 2019,7.61,7.61,7.61,PASS
+V-46,AC-05,CA deceased donors YoY % change 2020,-10.85,-10.85,-10.85,PASS
+V-47,AC-05,CA deceased donors YoY % change 2021,0.68,0.68,0.68,PASS
+V-48,AC-05,CA deceased donors YoY % change 2022,12.36,12.36,12.36,PASS
+V-49,AC-05,CA deceased donors YoY % change 2023,14.99,14.99,14.99,PASS
+V-50,AC-05,"ca_deceased_donors_pmp 2023 = 951 / 40,097,761 x 1e6",23.72,23.72,23.72,PASS
+V-51,AC-05,"ca_living_donors_pmp 2023 = 594 / 40,097,761 x 1e6",14.81,14.81,14.81,PASS
+V-52,AC-05,"us_deceased_donors_pmp 2024 = 16,989 / 340,100,000 x 1e6",49.95,49.95,49.95,PASS
+V-53,AC-05,"us_living_donors_pmp 2024 = 7,024 / 340,100,000 x 1e6",20.65,20.65,20.65,PASS
+V-54,AC-05,US kidney transplants 2024: all ages = adult + pediatric,28492.0,28492.0,28492,PASS
+V-55,AC-05,"British Columbia ca_kidney_transplants 2025 (sum of kidney columns, Table 1A)",347.0,347.0,347,PASS
+V-56,AC-05,"Alberta ca_kidney_transplants 2025 (sum of kidney columns, Table 1A)",213.0,213.0,213,PASS
+V-57,AC-05,"Saskatchewan ca_kidney_transplants 2025 (sum of kidney columns, Table 1A)",29.0,29.0,29,PASS
+V-58,AC-05,"Manitoba ca_kidney_transplants 2025 (sum of kidney columns, Table 1A)",65.0,65.0,65,PASS
+V-59,AC-05,"Ontario ca_kidney_transplants 2025 (sum of kidney columns, Table 1A)",772.0,772.0,772,PASS
+V-60,AC-05,"Quebec ca_kidney_transplants 2025 (sum of kidney columns, Table 1A)",331.0,331.0,331,PASS
+V-61,AC-05,"Nova Scotia ca_kidney_transplants 2025 (sum of kidney columns, Table 1A)",112.0,112.0,112,PASS
+V-62,AC-05,"Canada ca_kidney_transplants 2025 (sum of kidney columns, Table 1A)",1869.0,1869.0,1869,PASS
+V-63,AC-05,ca_kidney_transplants 2025: provinces add up to Canada (Table 1A),1869.0,1869.0,1869.0,PASS
+V-64,AC-05,"British Columbia ca_kidney_waitlist_dec31 2025 (sum of kidney columns, Table 2A)",479.0,479.0,479,PASS
+V-65,AC-05,"Alberta ca_kidney_waitlist_dec31 2025 (sum of kidney columns, Table 2A)",399.0,399.0,399,PASS
+V-66,AC-05,"Saskatchewan ca_kidney_waitlist_dec31 2025 (sum of kidney columns, Table 2A)",103.0,103.0,103,PASS
+V-67,AC-05,"Manitoba ca_kidney_waitlist_dec31 2025 (sum of kidney columns, Table 2A)",243.0,243.0,243,PASS
+V-68,AC-05,"Ontario ca_kidney_waitlist_dec31 2025 (sum of kidney columns, Table 2A)",1109.0,1109.0,1109,PASS
+V-69,AC-05,"Quebec ca_kidney_waitlist_dec31 2025 (sum of kidney columns, Table 2A)",583.0,583.0,583,PASS
+V-70,AC-05,"Nova Scotia ca_kidney_waitlist_dec31 2025 (sum of kidney columns, Table 2A)",121.0,121.0,121,PASS
+V-71,AC-05,"Canada ca_kidney_waitlist_dec31 2025 (sum of kidney columns, Table 2A)",3037.0,3037.0,3037,PASS
+V-72,AC-05,ca_kidney_waitlist_dec31 2025: provinces add up to Canada (Table 2A),3037.0,3037.0,3037.0,PASS
+V-73,AC-05,"British Columbia ca_kidney_transplants 2024 (sum of kidney columns, Table 1A)",304.0,304.0,304,PASS
+V-74,AC-05,"Alberta ca_kidney_transplants 2024 (sum of kidney columns, Table 1A)",226.0,226.0,226,PASS
+V-75,AC-05,"Saskatchewan ca_kidney_transplants 2024 (sum of kidney columns, Table 1A)",28.0,28.0,28,PASS
+V-76,AC-05,"Manitoba ca_kidney_transplants 2024 (sum of kidney columns, Table 1A)",74.0,74.0,74,PASS
+V-77,AC-05,"Ontario ca_kidney_transplants 2024 (sum of kidney columns, Table 1A)",708.0,708.0,708,PASS
+V-78,AC-05,"Quebec ca_kidney_transplants 2024 (sum of kidney columns, Table 1A)",380.0,380.0,380,PASS
+V-79,AC-05,"Nova Scotia ca_kidney_transplants 2024 (sum of kidney columns, Table 1A)",141.0,141.0,141,PASS
+V-80,AC-05,ca_kidney_transplants 2024: provinces add up to Canada (Table 1A),1861.0,1861.0,1861.0,PASS
+V-81,AC-05,"British Columbia ca_kidney_waitlist_dec31 2024 (sum of kidney columns, Table 2A)",507.0,507.0,507,PASS
+V-82,AC-05,"Alberta ca_kidney_waitlist_dec31 2024 (sum of kidney columns, Table 2A)",346.0,346.0,346,PASS
+V-83,AC-05,"Saskatchewan ca_kidney_waitlist_dec31 2024 (sum of kidney columns, Table 2A)",88.0,88.0,88,PASS
+V-84,AC-05,"Manitoba ca_kidney_waitlist_dec31 2024 (sum of kidney columns, Table 2A)",214.0,214.0,214,PASS
+V-85,AC-05,"Ontario ca_kidney_waitlist_dec31 2024 (sum of kidney columns, Table 2A)",969.0,969.0,969,PASS
+V-86,AC-05,"Quebec ca_kidney_waitlist_dec31 2024 (sum of kidney columns, Table 2A)",597.0,597.0,597,PASS
+V-87,AC-05,"Nova Scotia ca_kidney_waitlist_dec31 2024 (sum of kidney columns, Table 2A)",113.0,113.0,113,PASS
+V-88,AC-05,"Canada ca_kidney_waitlist_dec31 2024 (sum of kidney columns, Table 2A)",2834.0,2834.0,2834,PASS
+V-89,AC-05,ca_kidney_waitlist_dec31 2024: provinces add up to Canada (Table 2A),2834.0,2834.0,2834.0,PASS
+V-90,AC-05,CA kidney transplants 2024 = adult + pediatric (historical Table 1),1823.0,1823.0,1823,PASS
+V-91,AC-05,"ca_deceased_donors_pmp 2024 = 895 / 41,288,599 x 1e6",21.68,21.68,21.68,PASS
+V-92,AC-05,"ca_living_donors_pmp 2024 = 592 / 41,288,599 x 1e6",14.34,14.34,14.34,PASS
+V-93,AC-05,"ca_kidney_transplants_pmp 2024 = 1,823 / 41,288,599 x 1e6",44.15,44.15,44.15,PASS
+V-94,AC-05,us_kidney_transplants_pmp 2024,83.78,83.78,83.78,PASS
+V-95,AC-08,Incompatible comparisons expose no side-by-side values,0.0,0.0,0.0,PASS
+V-96,AC-05,Observation rows: database view vs dashboard data,606.0,606.0,606.0,PASS

@@ -1,0 +1,42 @@
+{
+  "source": {
+    "organization": "Scientific Registry of Transplant Recipients (SRTR) / OPTN, HRSA",
+    "title": "OPTN/SRTR 2024 Annual Data Report: Kidney chapter and Overview chapter",
+    "urls": [
+      "https://srtr.hrsa.gov/adr/2024/Kidney/",
+      "https://srtr.hrsa.gov/adr/2024/Overview/"
+    ],
+    "extraction_method": "Values transcribed verbatim from the published HTML text of the report; each record carries an evidence string: the published sentence (verbatim where possible, otherwise a close paraphrase of the cited sentence) so reviewers can locate it in the chapter.",
+    "note": "OPTN/SRTR does not publish an open JSON API for aggregate national counts; this JSON file is the project's semi-structured staging format for the published values (see docs/data_sources.md)."
+  },
+  "records": [
+    {"indicator": "us_kidney_waitlist_candidates_during_year", "population": "all ages", "year": 2024, "value": 147091, "unit": "count", "chapter": "Overview", "evidence": "Kidney waitlist, total including multi-center listings: 147,091 (2024)"},
+    {"indicator": "us_kidney_waitlist_candidates_during_year", "population": "all ages", "year": 2013, "value": 139715, "unit": "count", "chapter": "Overview", "evidence": "147,091 (2024) vs 139,715 (2013)"},
+    {"indicator": "us_kidney_waitlist_candidates_during_year", "population": "adult", "year": 2024, "value": 143982, "unit": "count", "chapter": "Kidney", "evidence": "rose slightly to 143,982 in 2024 (from 141,865 in 2023)"},
+    {"indicator": "us_kidney_waitlist_candidates_during_year", "population": "adult", "year": 2023, "value": 141865, "unit": "count", "chapter": "Kidney", "evidence": "rose slightly to 143,982 in 2024 (from 141,865 in 2023)"},
+    {"indicator": "us_kidney_waitlist_candidates_during_year", "population": "adult", "year": 2019, "value": 144058, "unit": "count", "chapter": "Kidney", "evidence": "approached the prepandemic peak of 144,058 in 2019"},
+    {"indicator": "us_kidney_waitlist_additions", "population": "all ages", "year": 2024, "value": 50481, "unit": "count", "chapter": "Overview", "evidence": "In 2024, there were 50,481 patients added to the kidney transplant waiting list, compared with 38,622 in 2013."},
+    {"indicator": "us_kidney_waitlist_additions", "population": "all ages", "year": 2013, "value": 38622, "unit": "count", "chapter": "Overview", "evidence": "In 2024, there were 50,481 patients added to the kidney transplant waiting list, compared with 38,622 in 2013."},
+    {"indicator": "us_kidney_waitlist_additions", "population": "adult", "year": 2024, "value": 49249, "unit": "count", "chapter": "Kidney", "evidence": "reached a record 49,249 in 2024"},
+    {"indicator": "us_kidney_waitlist_additions", "population": "adult", "year": 2020, "value": 37401, "unit": "count", "chapter": "Kidney", "evidence": "Following a decline to 37,401 adult additions ... in 2020"},
+    {"indicator": "us_kidney_waitlist_additions", "population": "pediatric", "year": 2024, "value": 1232, "unit": "count", "chapter": "Kidney", "evidence": "New pediatric waitlist additions: 1,232 in 2024"},
+    {"indicator": "us_kidney_transplants", "population": "all ages", "year": 2024, "value": 28492, "unit": "count", "chapter": "Overview", "evidence": "kidney transplants increasing to 28,492 in 2024 from 17,658"},
+    {"indicator": "us_kidney_transplants", "population": "all ages", "year": 2013, "value": 17658, "unit": "count", "chapter": "Overview", "evidence": "kidney transplants increasing to 28,492 in 2024 from 17,658"},
+    {"indicator": "us_kidney_transplants", "population": "adult", "year": 2024, "value": 27660, "unit": "count", "chapter": "Kidney", "evidence": "There were a record 27,660 adult kidney transplants in 2024, albeit with only modest growth from 27,351 in 2023"},
+    {"indicator": "us_kidney_transplants", "population": "adult", "year": 2023, "value": 27351, "unit": "count", "chapter": "Kidney", "evidence": "There were a record 27,660 adult kidney transplants in 2024, albeit with only modest growth from 27,351 in 2023"},
+    {"indicator": "us_kidney_transplants", "population": "pediatric", "year": 2024, "value": 832, "unit": "count", "chapter": "Kidney", "evidence": "Pediatric kidney transplants: 832 in 2024"},
+    {"indicator": "us_living_donor_kidney_transplants", "population": "all ages", "year": 2019, "value": 6867, "unit": "count", "chapter": "Kidney", "evidence": "Following a peak of 6,867 LDKTs in 2019, the number declined to 5,234 in 2020 ... then trended upward to 6,419 in 2024."},
+    {"indicator": "us_living_donor_kidney_transplants", "population": "all ages", "year": 2020, "value": 5234, "unit": "count", "chapter": "Kidney", "evidence": "Following a peak of 6,867 LDKTs in 2019, the number declined to 5,234 in 2020 ... then trended upward to 6,419 in 2024."},
+    {"indicator": "us_living_donor_kidney_transplants", "population": "all ages", "year": 2024, "value": 6419, "unit": "count", "chapter": "Kidney", "evidence": "Following a peak of 6,867 LDKTs in 2019, the number declined to 5,234 in 2020 ... then trended upward to 6,419 in 2024."},
+    {"indicator": "us_deceased_kidney_donors", "population": "all ages", "year": 2024, "value": 15937, "unit": "count", "chapter": "Kidney", "evidence": "reaching a record 15,937 (deceased donors with at least one kidney recovered)"},
+    {"indicator": "us_deceased_donors_all_organs", "population": "all ages", "year": 2024, "value": 16989, "unit": "count", "chapter": "Overview", "evidence": "Of the 16,989 deceased donors, 9,705 were from donation after brain death (DBD) and 7,284 were from donation after circulatory death (DCD)."},
+    {"indicator": "us_deceased_donors_all_organs", "population": "all ages", "year": 2020, "value": 12590, "unit": "count", "chapter": "Overview", "evidence": "12,590 deceased donors in 2020"},
+    {"indicator": "us_living_donors_all_organs", "population": "all ages", "year": 2024, "value": 7024, "unit": "count", "chapter": "Overview", "evidence": "There were 7,024 living donors in 2024."},
+    {"indicator": "us_kidney_waitlist_removals_death", "population": "adult", "year": 2024, "value": 3743, "unit": "count", "chapter": "Kidney", "evidence": "there were 3,743 candidates removed from the waiting list due to death"},
+    {"indicator": "us_kidney_waitlist_removals_death", "population": "adult", "year": 2022, "value": 4734, "unit": "count", "chapter": "Kidney", "evidence": "4,734 removed due to death in 2022"},
+    {"indicator": "us_kidney_pretransplant_mortality_rate", "population": "adult", "year": 2024, "value": 4.7, "unit": "deaths per 100 patient-years", "chapter": "Kidney", "evidence": "pretransplant mortality rates declined in 2024 to 4.7 deaths per 100 patient-years, down from 6.2 in 2021"},
+    {"indicator": "us_kidney_pretransplant_mortality_rate", "population": "adult", "year": 2021, "value": 6.2, "unit": "deaths per 100 patient-years", "chapter": "Kidney", "evidence": "pretransplant mortality rates declined in 2024 to 4.7 deaths per 100 patient-years, down from 6.2 in 2021"},
+    {"indicator": "us_kidney_nonuse_pct", "population": "all ages", "year": 2024, "value": 29.3, "unit": "percent", "chapter": "Overview", "evidence": "In 2024, 29.3% of recovered kidneys were not transplanted, up from 18.2% nonuse in 2013"},
+    {"indicator": "us_kidney_nonuse_pct", "population": "all ages", "year": 2013, "value": 18.2, "unit": "percent", "chapter": "Overview", "evidence": "In 2024, 29.3% of recovered kidneys were not transplanted, up from 18.2% nonuse in 2013"}
+  ]
+}

@@ -1,0 +1,432 @@
+{
+ "_comment": "Indicator dictionary (Design D.4.2 section 6: Indicator entity; NFR-07 traceability). Every observation must reference one of these codes. aggregation_rule tells the analytics layer what may legally be done with the values (D.4.2 section 6.2).",
+ "indicators": [
+  {
+   "indicator_code": "ca_incident_eskd_hemodialysis",
+   "country_code": "CA",
+   "name": "Incident ESKD patients starting on hemodialysis",
+   "definition": "Number of new end-stage kidney disease patients whose initial renal replacement therapy was hemodialysis.",
+   "population": "Canada excluding Quebec (CORR)",
+   "unit": "patients",
+   "aggregation_rule": "count",
+   "domain": "dialysis"
+  },
+  {
+   "indicator_code": "ca_incident_eskd_peritoneal",
+   "country_code": "CA",
+   "name": "Incident ESKD patients starting on peritoneal dialysis",
+   "definition": "Number of new ESKD patients whose initial renal replacement therapy was peritoneal dialysis.",
+   "population": "Canada excluding Quebec (CORR)",
+   "unit": "patients",
+   "aggregation_rule": "count",
+   "domain": "dialysis"
+  },
+  {
+   "indicator_code": "ca_incident_eskd_preemptive_tx",
+   "country_code": "CA",
+   "name": "Incident ESKD patients receiving a pre-emptive kidney transplant",
+   "definition": "Number of new ESKD patients whose first renal replacement therapy was a kidney transplant without prior dialysis.",
+   "population": "Canada excluding Quebec (CORR)",
+   "unit": "patients",
+   "aggregation_rule": "count",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "ca_incident_eskd_total",
+   "country_code": "CA",
+   "name": "Incident ESKD patients, total renal replacement",
+   "definition": "Total new ESKD patients starting any renal replacement therapy (hemodialysis + peritoneal dialysis + pre-emptive transplant).",
+   "population": "Canada excluding Quebec (CORR) / province of treatment (Quebec 2020+ dialysis only)",
+   "unit": "patients",
+   "aggregation_rule": "count; must equal sum of the three components (reconciliation check)",
+   "domain": "dialysis"
+  },
+  {
+   "indicator_code": "ca_deceased_donors",
+   "country_code": "CA",
+   "name": "Deceased organ donors (all organs)",
+   "definition": "Number of deceased persons from whom at least one organ was recovered for transplant.",
+   "population": "Canada (national series incl. Transplant Quebec data) / province or region of procurement",
+   "unit": "donors",
+   "aggregation_rule": "count",
+   "domain": "donor"
+  },
+  {
+   "indicator_code": "ca_living_donors",
+   "country_code": "CA",
+   "name": "Living organ donors (all organs)",
+   "definition": "Number of living persons who donated an organ.",
+   "population": "Canada (incl. Transplant Quebec data)",
+   "unit": "donors",
+   "aggregation_rule": "count",
+   "domain": "donor"
+  },
+  {
+   "indicator_code": "ca_solid_organ_transplants",
+   "country_code": "CA",
+   "name": "Solid organ transplants (all organs)",
+   "definition": "Number of solid organ transplant procedures performed (all organ types).",
+   "population": "Canada / province of treatment",
+   "unit": "transplants",
+   "aggregation_rule": "count",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "ca_waitlist_all_organs_dec31",
+   "country_code": "CA",
+   "name": "Patients on the solid organ wait-list (Dec 31 snapshot)",
+   "definition": "Number of patients active or on hold on a solid organ transplant wait-list on December 31.",
+   "population": "Canada / province of treatment",
+   "unit": "patients",
+   "aggregation_rule": "point_in_time; never sum across years",
+   "domain": "waitlist"
+  },
+  {
+   "indicator_code": "ca_waitlist_kidney_share_pct",
+   "country_code": "CA",
+   "name": "Kidney share of the solid organ wait-list",
+   "definition": "Percentage of wait-listed patients (Dec 31) who are waiting for a kidney only.",
+   "population": "Canada",
+   "unit": "percent",
+   "aggregation_rule": "ratio; not additive",
+   "domain": "waitlist"
+  },
+  {
+   "indicator_code": "ca_dialysis_prevalent",
+   "country_code": "CA",
+   "name": "Patients on dialysis (prevalent)",
+   "definition": "Number of patients being treated with dialysis in the reporting year.",
+   "population": "Canada excluding Quebec (CORR)",
+   "unit": "patients",
+   "aggregation_rule": "point_in_time",
+   "domain": "dialysis"
+  },
+  {
+   "indicator_code": "ca_functioning_kidney_graft",
+   "country_code": "CA",
+   "name": "Patients living with a functioning kidney transplant",
+   "definition": "Number of patients with a functioning kidney graft in the reporting year.",
+   "population": "Canada excluding Quebec (CORR)",
+   "unit": "patients",
+   "aggregation_rule": "point_in_time",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "ca_transplants_deceased_share_pct",
+   "country_code": "CA",
+   "name": "Deceased-donor share of transplants",
+   "definition": "Percentage of all organ transplants that used a deceased-donor organ.",
+   "population": "Canada (10 organ donation organizations)",
+   "unit": "percent",
+   "aggregation_rule": "ratio; not additive",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "ca_transplants_kidney_share_pct",
+   "country_code": "CA",
+   "name": "Kidney share of transplants",
+   "definition": "Percentage of all organ transplants that were kidney-only transplants.",
+   "population": "Canada (10 organ donation organizations)",
+   "unit": "percent",
+   "aggregation_rule": "ratio; not additive",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "ca_waitlist_active_share_pct",
+   "country_code": "CA",
+   "name": "Active share of the wait-list",
+   "definition": "Percentage of wait-listed patients (Dec 31) with active (not on-hold) status.",
+   "population": "Canada (10 organ donation organizations)",
+   "unit": "percent",
+   "aggregation_rule": "ratio; not additive",
+   "domain": "waitlist"
+  },
+  {
+   "indicator_code": "ca_waitlist_removals",
+   "country_code": "CA",
+   "name": "Patients removed from wait-lists (without transplant)",
+   "definition": "Number of patients removed from organ wait-lists without a transplant during the year (withdrawals + deaths while waiting).",
+   "population": "Canada / province of treatment",
+   "unit": "patients",
+   "aggregation_rule": "count",
+   "domain": "waitlist"
+  },
+  {
+   "indicator_code": "ca_kidney_transplants",
+   "country_code": "CA",
+   "name": "Kidney transplants",
+   "definition": "Number of kidney-only transplants (single + en bloc, pediatric + adult; combination transplants excluded), deceased + living donor.",
+   "population": "Canada / province of the organ donation organization",
+   "unit": "transplants",
+   "aggregation_rule": "count; provincial values never added to a published national total",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "ca_kidney_waitlist_dec31",
+   "country_code": "CA",
+   "name": "Patients on the kidney wait-list (Dec 31 snapshot)",
+   "definition": "Number of patients waiting for a kidney-only transplant (single + en bloc) on December 31, active or on hold.",
+   "population": "Canada / province of the organ donation organization",
+   "unit": "patients",
+   "aggregation_rule": "point_in_time; never sum across years",
+   "domain": "waitlist"
+  },
+  {
+   "indicator_code": "ca_waitlist_deaths",
+   "country_code": "CA",
+   "name": "Deaths on the wait-list",
+   "definition": "Number of wait-listed patients (any organ) who died while waiting during the year.",
+   "population": "Canada / province of the organ donation organization",
+   "unit": "patients",
+   "aggregation_rule": "count",
+   "domain": "outcome"
+  },
+  {
+   "indicator_code": "ca_waitlist_removals_died_pct",
+   "country_code": "CA",
+   "name": "Share of wait-list removals who died while waiting",
+   "definition": "Percentage of wait-list removals in the year where the patient died while waiting.",
+   "population": "Canada (10 organ donation organizations), all organs",
+   "unit": "percent",
+   "aggregation_rule": "ratio; not additive",
+   "domain": "outcome"
+  },
+  {
+   "indicator_code": "ca_deceased_donors_pmp",
+   "country_code": "CA",
+   "name": "Deceased donors per million population",
+   "definition": "ca_deceased_donors / Canada July 1 population x 1,000,000 (calculated by the pipeline).",
+   "population": "Canada",
+   "unit": "donors per million population",
+   "aggregation_rule": "rate; recalculate, never average",
+   "domain": "donor",
+   "derived": true
+  },
+  {
+   "indicator_code": "ca_living_donors_pmp",
+   "country_code": "CA",
+   "name": "Living donors per million population",
+   "definition": "ca_living_donors / Canada July 1 population x 1,000,000 (calculated by the pipeline).",
+   "population": "Canada",
+   "unit": "donors per million population",
+   "aggregation_rule": "rate; recalculate, never average",
+   "domain": "donor",
+   "derived": true
+  },
+  {
+   "indicator_code": "us_kidney_waitlist_candidates_during_year",
+   "country_code": "US",
+   "name": "Kidney candidates on the waiting list during the year",
+   "definition": "Number of kidney transplant candidates listed at any time during the year, including multi-center listings (SRTR).",
+   "population": "United States",
+   "unit": "candidates",
+   "aggregation_rule": "period count; not a Dec 31 snapshot",
+   "domain": "waitlist"
+  },
+  {
+   "indicator_code": "us_kidney_waitlist_additions",
+   "country_code": "US",
+   "name": "New kidney waiting list additions",
+   "definition": "Number of candidates newly added to the kidney waiting list during the year.",
+   "population": "United States",
+   "unit": "candidates",
+   "aggregation_rule": "count",
+   "domain": "waitlist"
+  },
+  {
+   "indicator_code": "us_kidney_transplants",
+   "country_code": "US",
+   "name": "Kidney transplants",
+   "definition": "Number of kidney transplants performed (deceased + living donor).",
+   "population": "United States",
+   "unit": "transplants",
+   "aggregation_rule": "count; all ages = adult + pediatric",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "us_deceased_donor_kidney_transplants",
+   "country_code": "US",
+   "name": "Deceased-donor kidney transplants",
+   "definition": "Number of kidney transplants from deceased donors (OPTN National Data).",
+   "population": "United States",
+   "unit": "transplants",
+   "aggregation_rule": "count",
+   "domain": "transplant",
+   "source_dependency": "OPTN CSV export"
+  },
+  {
+   "indicator_code": "us_living_donor_kidney_transplants",
+   "country_code": "US",
+   "name": "Living-donor kidney transplants",
+   "definition": "Number of kidney transplants from living donors.",
+   "population": "United States",
+   "unit": "transplants",
+   "aggregation_rule": "count",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "us_deceased_kidney_donors",
+   "country_code": "US",
+   "name": "Deceased donors with at least one kidney recovered",
+   "definition": "Number of deceased donors from whom at least one kidney was recovered.",
+   "population": "United States",
+   "unit": "donors",
+   "aggregation_rule": "count",
+   "domain": "donor"
+  },
+  {
+   "indicator_code": "us_deceased_donors_all_organs",
+   "country_code": "US",
+   "name": "Deceased organ donors (all organs)",
+   "definition": "Number of deceased donors (DBD + DCD), all organs.",
+   "population": "United States",
+   "unit": "donors",
+   "aggregation_rule": "count",
+   "domain": "donor"
+  },
+  {
+   "indicator_code": "us_living_donors_all_organs",
+   "country_code": "US",
+   "name": "Living organ donors (all organs)",
+   "definition": "Number of living donors, all organs.",
+   "population": "United States",
+   "unit": "donors",
+   "aggregation_rule": "count",
+   "domain": "donor"
+  },
+  {
+   "indicator_code": "us_kidney_waitlist_removals_death",
+   "country_code": "US",
+   "name": "Kidney candidates removed from the waiting list due to death",
+   "definition": "Number of adult kidney candidates removed from the list because they died.",
+   "population": "United States, adult",
+   "unit": "candidates",
+   "aggregation_rule": "count",
+   "domain": "outcome"
+  },
+  {
+   "indicator_code": "us_kidney_pretransplant_mortality_rate",
+   "country_code": "US",
+   "name": "Kidney pretransplant mortality rate",
+   "definition": "Deaths per 100 patient-years on the kidney waiting list (adult candidates).",
+   "population": "United States, adult",
+   "unit": "deaths per 100 patient-years",
+   "aggregation_rule": "rate; never average",
+   "domain": "outcome"
+  },
+  {
+   "indicator_code": "us_kidney_nonuse_pct",
+   "country_code": "US",
+   "name": "Recovered kidneys not transplanted (nonuse)",
+   "definition": "Percentage of recovered deceased-donor kidneys that were not transplanted.",
+   "population": "United States",
+   "unit": "percent",
+   "aggregation_rule": "ratio; not additive",
+   "domain": "donor"
+  },
+  {
+   "indicator_code": "us_deceased_donors_pmp",
+   "country_code": "US",
+   "name": "Deceased donors per million population",
+   "definition": "us_deceased_donors_all_organs / U.S. July 1 population x 1,000,000 (calculated by the pipeline; population published rounded to 0.1 million).",
+   "population": "United States",
+   "unit": "donors per million population",
+   "aggregation_rule": "rate; recalculate, never average",
+   "domain": "donor",
+   "derived": true
+  },
+  {
+   "indicator_code": "us_living_donors_pmp",
+   "country_code": "US",
+   "name": "Living donors per million population",
+   "definition": "us_living_donors_all_organs / U.S. July 1 population x 1,000,000 (calculated by the pipeline).",
+   "population": "United States",
+   "unit": "donors per million population",
+   "aggregation_rule": "rate; recalculate, never average",
+   "domain": "donor",
+   "derived": true
+  },
+  {
+   "indicator_code": "ca_kidney_transplants_deceased",
+   "country_code": "CA",
+   "name": "Kidney transplants from deceased donors",
+   "definition": "Kidney-only transplants from donors after neurologic (DNC) or circulatory (DCC) death determination.",
+   "population": "Canada / province of treatment",
+   "unit": "transplants",
+   "aggregation_rule": "count",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "ca_kidney_transplants_living",
+   "country_code": "CA",
+   "name": "Kidney transplants from living donors",
+   "definition": "Kidney-only transplants from living related (LR) or unrelated (LUR, incl. paired exchange) donors.",
+   "population": "Canada / province of treatment",
+   "unit": "transplants",
+   "aggregation_rule": "count",
+   "domain": "transplant"
+  },
+  {
+   "indicator_code": "ca_kidney_waitlist_active_dec31",
+   "country_code": "CA",
+   "name": "Patients on the kidney wait-list with active status (Dec 31)",
+   "definition": "Kidney-only wait-list patients able to receive a transplant at any time, on December 31.",
+   "population": "Canada / province of treatment",
+   "unit": "patients",
+   "aggregation_rule": "point_in_time; never sum across years",
+   "domain": "waitlist"
+  },
+  {
+   "indicator_code": "ca_kidney_waitlist_deaths",
+   "country_code": "CA",
+   "name": "Deaths while waiting for a kidney",
+   "definition": "Patients waiting for a kidney-only transplant who died while active or on hold during the year.",
+   "population": "Canada / province of treatment",
+   "unit": "patients",
+   "aggregation_rule": "count",
+   "domain": "outcome"
+  },
+  {
+   "indicator_code": "ca_kidney_waitlist_withdrawals",
+   "country_code": "CA",
+   "name": "Withdrawals from the kidney wait-list",
+   "definition": "Patients removed from the kidney-only wait-list for clinical improvement, patient choice or being too ill.",
+   "population": "Canada / province of treatment",
+   "unit": "patients",
+   "aggregation_rule": "count",
+   "domain": "outcome"
+  },
+  {
+   "indicator_code": "ca_incident_eskd_rate_pmp",
+   "country_code": "CA",
+   "name": "Incident ESKD patients per million population",
+   "definition": "New ESKD patients starting dialysis or receiving a pre-emptive kidney transplant per million population, as published by CIHI.",
+   "population": "Canada excluding Quebec / province of treatment",
+   "unit": "patients per million population",
+   "aggregation_rule": "rate; as published, never averaged",
+   "domain": "dialysis"
+  },
+  {
+   "indicator_code": "ca_kidney_transplants_pmp",
+   "country_code": "CA",
+   "name": "Kidney transplants per million population",
+   "definition": "ca_kidney_transplants / Canada July 1 population x 1,000,000 (calculated by the pipeline).",
+   "population": "Canada",
+   "unit": "transplants per million population",
+   "aggregation_rule": "rate; recalculate, never average",
+   "domain": "transplant",
+   "derived": true
+  },
+  {
+   "indicator_code": "us_kidney_transplants_pmp",
+   "country_code": "US",
+   "name": "Kidney transplants per million population",
+   "definition": "us_kidney_transplants (all ages) / U.S. July 1 population x 1,000,000 (calculated by the pipeline; population published rounded to 0.1 million).",
+   "population": "United States",
+   "unit": "transplants per million population",
+   "aggregation_rule": "rate; recalculate, never average",
+   "domain": "transplant",
+   "derived": true
+  }
+ ]
+}

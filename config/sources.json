@@ -1,0 +1,205 @@
+{
+  "_comment": "Source registry (FR-01, FR-02, NFR-07, NFR-10). One entry per approved source dataset. 'retrieval_date' is the date the published values were retrieved by the team; the pipeline also stamps the run date and file hash into data/processed/source_manifest.csv.",
+  "datasets": [
+    {
+      "dataset_id": "cihi_annual_2014_2023",
+      "organization": "Canadian Institute for Health Information (CIHI)",
+      "title": "Annual statistics on organ replacement in Canada, 2014 to 2023 (HTML summary tables)",
+      "url": "https://www.cihi.ca/en/annual-statistics-on-organ-replacement-in-canada-2014-to-2023",
+      "source_type": "structured_html_table",
+      "access_method": "HTML table transcribed to CSV in its published (wide) layout",
+      "reporting_period": "2014-2023 (calendar years)",
+      "local_paths": [
+        "data/raw/cihi_html_extracts/cihi_annual_stats_2014_2023_eskd_incident.csv",
+        "data/raw/cihi_html_extracts/cihi_annual_stats_2014_2023_donors_transplants.csv",
+        "data/raw/cihi_html_extracts/cihi_key_figures_text.csv"
+      ],
+      "retrieval_date": "2026-11-28",
+      "coverage_note": "Incident ESKD table excludes Quebec (CORR coverage). Donor/transplant table is supplemented with Transplant Quebec data.",
+      "terms": "CIHI open data; attribution to CIHI required."
+    },
+    {
+      "dataset_id": "cihi_summary_2025",
+      "organization": "Canadian Institute for Health Information (CIHI)",
+      "title": "Summary statistics on organ transplants, wait-lists and donors, 2025 (web page key figures)",
+      "url": "https://www.cihi.ca/en/summary-statistics-on-organ-transplants-wait-lists-and-donors",
+      "source_type": "structured_html_text",
+      "access_method": "Key figures transcribed from page text",
+      "reporting_period": "2025 (calendar year; wait-list as of Dec 31, 2025)",
+      "local_paths": [
+        "data/raw/cihi_html_extracts/cihi_key_figures_text.csv"
+      ],
+      "retrieval_date": "2026-11-28",
+      "coverage_note": "Covers 10 organ donation organizations; percentages are rounded as published.",
+      "terms": "CIHI open data; attribution to CIHI required."
+    },
+    {
+      "dataset_id": "cihi_xlsx_summary_2025",
+      "organization": "Canadian Institute for Health Information (CIHI)",
+      "title": "Summary Statistics on Organ Transplants, Wait-Lists, and Donors, 2025 - Data Tables",
+      "url": "https://www.cihi.ca/sites/default/files/document/summary-stats-organ-transplants-wait-lists-donors-data-tables-2025-en.xlsx",
+      "source_type": "structured_excel",
+      "access_method": "HTTPS download (Requests) into data/raw/cihi/; fallback: verified cell-for-cell sheet extracts in data/raw/cihi/sheet_extracts/ (SHA-256 of the original workbook in data/raw/cihi/xlsx_manifest.csv)",
+      "reporting_period": "2025",
+      "local_paths": [
+        "data/raw/cihi/summary-stats-organ-transplants-wait-lists-donors-data-tables-2025-en.xlsx"
+      ],
+      "retrieval_date": "2026-11-28",
+      "terms": "CIHI open data; attribution to CIHI required.",
+      "coverage_note": "Province of treatment (BC, AB, SK, MB, ON, QC, NS: the provinces that perform transplants); Table 4 by province/region of procurement incl. 'Other Atlantic'."
+    },
+    {
+      "dataset_id": "cihi_xlsx_summary_2024",
+      "organization": "Canadian Institute for Health Information (CIHI)",
+      "title": "Summary Statistics on Organ Transplants, Wait-Lists, and Donors, 2024 - Data Tables",
+      "url": "https://www.cihi.ca/sites/default/files/document/corr-transplant-wait-list-donor-stats-2024-data-tables-en.xlsx",
+      "source_type": "structured_excel",
+      "access_method": "HTTPS download (Requests) into data/raw/cihi/; fallback: verified cell-for-cell sheet extracts in data/raw/cihi/sheet_extracts/ (SHA-256 of the original workbook in data/raw/cihi/xlsx_manifest.csv)",
+      "reporting_period": "2024",
+      "local_paths": [
+        "data/raw/cihi/corr-transplant-wait-list-donor-stats-2024-data-tables-en.xlsx"
+      ],
+      "retrieval_date": "2026-11-28",
+      "terms": "CIHI open data; attribution to CIHI required.",
+      "coverage_note": "As the 2025 release; Table 4 reports one 'Atlantic' region. Values for 2021-2023 were revised in the 2025 release (revisions logged)."
+    },
+    {
+      "dataset_id": "cihi_xlsx_summary_volumes_2024",
+      "organization": "Canadian Institute for Health Information (CIHI)",
+      "title": "Deceased Donation, Living Donation and Transplantation in Canada: Summary Volumes - Data Tables",
+      "url": "https://www.cihi.ca/sites/default/files/document/deceased-and-living-donation-transplantation-canada-2024-data-tables-en.xlsx",
+      "source_type": "structured_excel",
+      "access_method": "HTTPS download (Requests) into data/raw/cihi/; fallback: verified cell-for-cell sheet extracts in data/raw/cihi/sheet_extracts/ (SHA-256 of the original workbook in data/raw/cihi/xlsx_manifest.csv)",
+      "reporting_period": "2024",
+      "local_paths": [
+        "data/raw/cihi/deceased-and-living-donation-transplantation-canada-2024-data-tables-en.xlsx"
+      ],
+      "retrieval_date": "2026-11-28",
+      "terms": "CIHI open data; attribution to CIHI required.",
+      "coverage_note": "Downloaded and hash-verified for provenance; not parsed because its 2024 volumes duplicate the 2024 summary statistics tables."
+    },
+    {
+      "dataset_id": "cihi_xlsx_historical_1981_2024",
+      "organization": "Canadian Institute for Health Information (CIHI)",
+      "title": "CanODT Historical ODT Volumes, 1981 to 2024 - Data Tables",
+      "url": "https://www.cihi.ca/sites/default/files/document/historical-odt-volumes-1981-2024-data-tables-en.xlsx",
+      "source_type": "structured_excel",
+      "access_method": "HTTPS download (Requests) into data/raw/cihi/; fallback: verified cell-for-cell sheet extracts in data/raw/cihi/sheet_extracts/ (SHA-256 of the original workbook in data/raw/cihi/xlsx_manifest.csv)",
+      "reporting_period": "1981-2024",
+      "local_paths": [
+        "data/raw/cihi/historical-odt-volumes-1981-2024-data-tables-en.xlsx"
+      ],
+      "retrieval_date": "2026-11-28",
+      "terms": "CIHI open data; attribution to CIHI required.",
+      "coverage_note": "National. Quebec supplemented from hospital data (2012-2024). Loaded from 2010 on."
+    },
+    {
+      "dataset_id": "cihi_xlsx_dialysis_2015_2024",
+      "organization": "Canadian Institute for Health Information (CIHI)",
+      "title": "Treatment of End-Stage Organ Failure in Canada, CORR 2015 to 2024: Dialysis and Pre-emptive Kidney Transplant - Data Tables",
+      "url": "https://www.cihi.ca/sites/default/files/document/dialysis-and-preemptive-kidney-transplant-2015-2024-data-tables-en.xlsx",
+      "source_type": "structured_excel",
+      "access_method": "HTTPS download (Requests) into data/raw/cihi/; fallback: verified cell-for-cell sheet extracts in data/raw/cihi/sheet_extracts/ (SHA-256 of the original workbook in data/raw/cihi/xlsx_manifest.csv)",
+      "reporting_period": "2015-2024",
+      "local_paths": [
+        "data/raw/cihi/dialysis-and-preemptive-kidney-transplant-2015-2024-data-tables-en.xlsx"
+      ],
+      "retrieval_date": "2026-11-28",
+      "terms": "CIHI open data; attribution to CIHI required.",
+      "coverage_note": "Province of treatment; Canada total excludes Quebec. Quebec 2020-2024 is dialysis only."
+    },
+    {
+      "dataset_id": "srtr_adr_2024",
+      "organization": "Scientific Registry of Transplant Recipients (SRTR) / OPTN, HRSA",
+      "title": "OPTN/SRTR 2024 Annual Data Report: Kidney and Overview chapters",
+      "url": "https://srtr.hrsa.gov/adr/2024/Kidney/",
+      "secondary_urls": [
+        "https://srtr.hrsa.gov/adr/2024/Overview/"
+      ],
+      "source_type": "semi_structured_json",
+      "access_method": "Published report values staged as JSON records with evidence strings",
+      "reporting_period": "2013-2024 (selected years stated in report text)",
+      "local_paths": [
+        "data/raw/optn_srtr/srtr_adr_2024_kidney_overview_extract.json"
+      ],
+      "retrieval_date": "2026-11-28",
+      "coverage_note": "U.S. national. 'Candidates during year' counts everyone listed at any time in the year, including multi-center listings.",
+      "terms": "Public U.S. government report; cite OPTN/SRTR Annual Data Report."
+    },
+    {
+      "dataset_id": "optn_national_data_csv",
+      "organization": "Organ Procurement and Transplantation Network (OPTN), HRSA",
+      "title": "OPTN National Data - Kidney (CSV exports from the data portal)",
+      "url": "https://www.hrsa.gov/optn/data",
+      "source_type": "structured_csv",
+      "access_method": "Manual CSV export from the OPTN National Data portal into data/raw/optn_srtr/optn_*.csv",
+      "reporting_period": "by year",
+      "local_paths": [],
+      "retrieval_date": null,
+      "optional": true,
+      "terms": "Public U.S. government data; cite OPTN."
+    },
+    {
+      "dataset_id": "statcan_demog_2023",
+      "organization": "Statistics Canada",
+      "title": "Annual Demographic Estimates: Canada, Provinces and Territories, 2023 (91-215-X)",
+      "url": "https://www150.statcan.gc.ca/n1/pub/91-215-x/91-215-x2023002-eng.htm",
+      "source_type": "structured_html_text",
+      "access_method": "Population figure transcribed from page text",
+      "reporting_period": "July 1, 2023",
+      "local_paths": [
+        "data/raw/population/population_reference.csv"
+      ],
+      "retrieval_date": "2026-11-28",
+      "terms": "Statistics Canada Open Licence."
+    },
+    {
+      "dataset_id": "statcan_demog_2024",
+      "organization": "Statistics Canada",
+      "title": "Annual Demographic Estimates: Canada, Provinces and Territories, 2024 (91-215-X)",
+      "url": "https://www150.statcan.gc.ca/n1/pub/91-215-x/91-215-x2024001-eng.htm",
+      "source_type": "structured_html_text",
+      "access_method": "Population figure transcribed from page text",
+      "reporting_period": "July 1, 2024",
+      "local_paths": [
+        "data/raw/population/population_reference.csv"
+      ],
+      "retrieval_date": "2026-11-28",
+      "terms": "Statistics Canada Open Licence."
+    },
+    {
+      "dataset_id": "census_v2024",
+      "organization": "U.S. Census Bureau",
+      "title": "New 2024 Population Estimates Show Nation's Population Grew by About 1% to 340.1 Million Since 2023",
+      "url": "https://www.census.gov/library/stories/2024/12/population-estimates.html",
+      "source_type": "structured_html_text",
+      "access_method": "Population figure transcribed from page text (published rounded to 0.1 million)",
+      "reporting_period": "July 1, 2023 and July 1, 2024",
+      "local_paths": [
+        "data/raw/population/population_reference.csv"
+      ],
+      "retrieval_date": "2026-11-28",
+      "terms": "Public U.S. government data."
+    },
+    {
+      "dataset_id": "provincial_policy_pages",
+      "organization": "Provincial governments / organ donation organizations",
+      "title": "Provincial organ donation policy and registration pages (NS, ON, BC)",
+      "url": "https://novascotia.ca/organ-and-tissue-donation-changes/",
+      "secondary_urls": [
+        "https://news.novascotia.ca/en/2021/01/18/organ-and-tissue-donation-law-now-effect",
+        "https://ontario.ca/page/organ-and-tissue-donor-registration",
+        "https://www.transplant.bc.ca/organ-donation/register-as-an-organ-donor/register-your-decision",
+        "https://www.transplant.bc.ca/organ-donation/register-as-an-organ-donor/about-the-organ-donor-registry"
+      ],
+      "source_type": "unstructured_web_text",
+      "access_method": "Requests + BeautifulSoup scraping (src/kidney_pipeline/scrape_policy.py), then manual review",
+      "reporting_period": "Policy as of review date",
+      "local_paths": [
+        "data/raw/policy/provincial_policy_reviewed_snapshot.json"
+      ],
+      "retrieval_date": "2026-11-28",
+      "terms": "Public government web pages; quoted with attribution and link."
+    }
+  ]
+}

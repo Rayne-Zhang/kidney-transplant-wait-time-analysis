@@ -1,0 +1,84 @@
+{
+  "_comment": "Canada-U.S. comparability decisions (FR-10, AC-08; Design D.4.2 section 7.3). decision is one of: compatible (direct comparison allowed), qualified (display only with a visible caveat), incompatible (do not compare directly). The dashboard reads these rules from the database view vw_canada_us_comparison.",
+  "review_date": "2026-11-28",
+  "rules": [
+    {
+      "rule_code": "CMP-01",
+      "label": "Deceased donors per million population",
+      "ca_indicator": "ca_deceased_donors_pmp",
+      "us_indicator": "us_deceased_donors_pmp",
+      "decision": "compatible",
+      "checks": {
+        "definition_population": "pass - both count deceased donors from whom at least one organ was recovered, national, all organs",
+        "unit_denominator": "pass - per million July 1 population (Statistics Canada exact; U.S. Census rounded to 0.1M)",
+        "period_coverage": "pass - both 2024 calendar year (CIHI historical tables 1989-2024 and SRTR 2024 ADR)"
+      },
+      "rationale": "Same concept, unit and year. Minor caveat: the U.S. denominator is published rounded to 0.1 million (effect < 0.05 pmp)."
+    },
+    {
+      "rule_code": "CMP-02",
+      "label": "Living donors per million population",
+      "ca_indicator": "ca_living_donors_pmp",
+      "us_indicator": "us_living_donors_pmp",
+      "decision": "compatible",
+      "checks": {
+        "definition_population": "pass - living organ donors of any organ, national",
+        "unit_denominator": "pass - per million population",
+        "period_coverage": "pass - both 2024"
+      },
+      "rationale": "Same concept, unit and year (CIHI historical tables vs SRTR 2024 ADR)."
+    },
+    {
+      "rule_code": "CMP-03",
+      "label": "Size of the kidney wait-list",
+      "ca_indicator": "ca_kidney_waitlist_dec31",
+      "us_indicator": "us_kidney_waitlist_candidates_during_year",
+      "decision": "incompatible",
+      "checks": {
+        "definition_population": "fail - CIHI counts kidney patients waiting on Dec 31 (snapshot); SRTR counts everyone listed at any time in the year incl. multi-center listings",
+        "unit_denominator": "fail - no common denominator",
+        "period_coverage": "fail - snapshot vs period count"
+      },
+      "rationale": "A point-in-time snapshot cannot be compared with a full-year cumulative count. Not compared directly."
+    },
+    {
+      "rule_code": "CMP-04",
+      "label": "Mortality while waiting",
+      "ca_indicator": "ca_kidney_waitlist_deaths",
+      "us_indicator": "us_kidney_pretransplant_mortality_rate",
+      "decision": "incompatible",
+      "checks": {
+        "definition_population": "fail - CIHI: kidney patients (all ages) who died while active or on hold; SRTR: adult candidates removed from the list due to death (rate per 100 patient-years for mortality)",
+        "unit_denominator": "fail - percent of removals vs rate per exposure time",
+        "period_coverage": "fail - 2025 vs 2024"
+      },
+      "rationale": "Different populations (all ages vs adult) and exposure basis. Counts are shown separately on each country's pages, not side by side."
+    },
+    {
+      "rule_code": "CMP-05",
+      "label": "Kidney transplants per million population",
+      "ca_indicator": "ca_kidney_transplants_pmp",
+      "us_indicator": "us_kidney_transplants_pmp",
+      "decision": "qualified",
+      "checks": {
+        "definition_population": "caveat - both kidney-only transplants, all ages, national; CIHI excludes combination transplants and transplants with unknown donor type and supplements Quebec from hospital data; SRTR counts kidney transplants in the Kidney chapter",
+        "unit_denominator": "pass - per million July 1 population",
+        "period_coverage": "pass - both 2024"
+      },
+      "rationale": "Same year and unit; shown with a caveat because counting rules for combination and unknown-donor transplants are not identical."
+    },
+    {
+      "rule_code": "CMP-06",
+      "label": "Time to transplant",
+      "ca_indicator": null,
+      "us_indicator": null,
+      "decision": "incompatible",
+      "checks": {
+        "definition_population": "fail - CIHI median days from dialysis start to transplant (recipients only, excl. Quebec) vs SRTR % of listed candidates transplanted within 1 year",
+        "unit_denominator": "fail - median days vs percentage",
+        "period_coverage": "n/a"
+      },
+      "rationale": "Dialysis-to-transplant time is not interchangeable with time on the wait-list (D.4.2 section 1.1)."
+    }
+  ]
+}

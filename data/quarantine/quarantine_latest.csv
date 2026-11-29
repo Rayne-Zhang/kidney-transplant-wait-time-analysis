@@ -1,0 +1,2 @@
+dataset_id,indicator_code,geography_code,reporting_year,period_label,period_type,population_group,value,value_status,is_reporting_source,raw_value,source_file,source_table,evidence,notes,quarantine_reason
+statcan_demog_2024,population,CA,2023,JUL1-2023,,,40083484.0,,,"40,083,484",data/raw/population/population_reference.csv,,"Derived: 41,288,599 minus published growth of 1,205,115 (July 1 2023 to July 1 2024)",,"population conflict for ('CA', 2023): 40,083,484 (derived, 2024 release (2024-09-25)) superseded by 40,097,761 (exact)"

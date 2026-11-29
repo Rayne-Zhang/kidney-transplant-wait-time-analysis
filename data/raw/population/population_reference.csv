@@ -1,0 +1,6 @@
+source_key,country_code,geography,reference_date,population_as_published,precision,vintage,quote
+statcan_demog_2023,CA,Canada,2023-07-01,"40,097,761",exact,2023 release (2024-02-21),"to an estimated 40,097,761 on July 1, 2023"
+statcan_demog_2024,CA,Canada,2024-07-01,"41,288,599",exact,2024 release (2024-09-25),"The population of Canada reached an estimated 41,288,599 on July 1, 2024"
+statcan_demog_2024,CA,Canada,2023-07-01,"40,083,484",derived,2024 release (2024-09-25),"Derived: 41,288,599 minus published growth of 1,205,115 (July 1 2023 to July 1 2024)"
+census_v2024,US,United States,2024-07-01,340.1 million,rounded_0.1M,Vintage 2024,The U.S. population reached 340.1 million
+census_v2024,US,United States,2023-07-01,336.8 million,rounded_0.1M,Vintage 2024,up 0.98% from 336.8 million on July 1 2023

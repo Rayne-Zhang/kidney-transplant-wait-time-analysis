@@ -1,0 +1,9 @@
+AC-12 overview 164 ms
+AC-12 provinces 59 ms
+AC-12 donors 43 ms
+AC-12 compare 30 ms
+AC-12 sources 53 ms
+AC-06 first tile, kidney transplants (2018-2020): 1,459transplants | meta: 2020 · CIHI
+AC-11 file: kidney_dashboard_CA_2018-2020_overview.csv /tmp/kidney_dashboard_CA_2018-2020_overview.csv
+AC-10 after reset: 2010 2025 CA | 1,869transplants
+AC-06 Nova Scotia first tile: 112transplants

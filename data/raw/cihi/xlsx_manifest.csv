@@ -1,0 +1,6 @@
+xlsx_file,http_status,content_type,bytes,sha256,retrieved_on
+corr-transplant-wait-list-donor-stats-2024-data-tables-en.xlsx,200,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,173045,500fb3fa96861cf4187ca1f480b710b33204c7376b7781efc59a48542c4a867f,2026-11-28
+deceased-and-living-donation-transplantation-canada-2024-data-tables-en.xlsx,200,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,172211,a26b0c821e4682b4b71ef3fedbadbcaf36d7739281000eb43f003b81effca5a2,2026-11-28
+dialysis-and-preemptive-kidney-transplant-2015-2024-data-tables-en.xlsx,200,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,711204,1cdda08eb33a4c494d85acf3806b33cb8809695fb67f41159b4e2cab432c5774,2026-11-28
+historical-odt-volumes-1981-2024-data-tables-en.xlsx,200,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,96797,b5c749bc2d4aad564204b95d75dc210ccfc71ecd33cc5cdf787b79c12c3fbdf4,2026-11-28
+summary-stats-organ-transplants-wait-lists-donors-data-tables-2025-en.xlsx,200,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,176748,ea4cb986945d667120da8c30ee1cf68eab96c905898d324aea8a1b8e594654d2,2026-11-28

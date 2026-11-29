@@ -1,0 +1,13 @@
+source_key,reporting_year,period_type,indicator_label,value_as_published,unit,quote_or_note
+cihi_annual_2014_2023,2023,point_in_time_dec31,Canadians waiting for a solid organ transplant,"3,427",count,"3,427 Canadians waiting for a solid organ transplant as of December 31, 2023"
+cihi_annual_2014_2023,2023,point_in_time_dec31,Kidney share of solid organ wait-list,71,percent,"71% kidney, 14% liver, 5% lung, 3% heart, 3% pancreas, 3% combination"
+cihi_annual_2014_2023,2023,calendar_year,Patients on dialysis,"29,906",count,"29,906 on dialysis in 2023 (Quebec excluded per CORR coverage note)"
+cihi_annual_2014_2023,2023,calendar_year,Patients living with a functioning kidney transplant,"19,356",count,"19,356 with a functioning kidney transplant in 2023 (Quebec excluded)"
+cihi_summary_2025,2025,calendar_year,Organ transplants (all organs),"3,174",count,"3,174 organ transplants in 2025 (10 organ donation organizations)"
+cihi_summary_2025,2025,calendar_year,Deceased-donor share of transplants,81,percent,"81% deceased donor, 19% living donor"
+cihi_summary_2025,2025,calendar_year,Kidney share of transplants,59,percent,"59% kidney, 19% liver, 13% lung, 5% heart, 2% pancreas, 2% combination"
+cihi_summary_2025,2025,calendar_year,Deceased donors,888,count,888 deceased donors in 2025
+cihi_summary_2025,2025,point_in_time_dec31,Canadians on organ wait-lists,"4,344",count,"As of December 31, 2025, 4,344 Canadians on wait-lists"
+cihi_summary_2025,2025,point_in_time_dec31,Active share of wait-list,68,percent,"68% active, 32% on hold"
+cihi_summary_2025,2025,calendar_year,Patients removed from wait-lists,678,count,"In 2025, 678 Canadians removed from wait-lists"
+cihi_summary_2025,2025,calendar_year,Share of wait-list removals who died while waiting,31,percent,"31% had died while waiting"
