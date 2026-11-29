@@ -2,6 +2,77 @@
 # On every change to code, configuration or raw data it:
 #   1. downloads the CIHI workbooks when cihi.ca is reachable (FR-01) - otherwise the verified
 #      sheet extracts in data/raw/cihi/sheet_extracts are used;
+#   2. runs acquire -> standardize -> quality gate -> MySQL 8 + SQLite load -> dashboard export
+#      -> validation (FR-05: a MySQL 8.0 service container is started for every run);
+#   3. checks the MySQL load against SQLite and sql/validation_queries.sql (AC-04 evidence);
+#   4. runs the pytest suite;
+#   5. commits the regenerated database, dashboard and reports, which GitHub Pages republishes.
+name: Pipeline and dashboard
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "config/**"
+      - "sql/**"
+      - "data/raw/**"
+      - "dashboard/template.html"
+      - "run_pipeline.py"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/pipeline.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    # Throw-away MySQL 8.0 server that exists only for this job (no data leaves the runner).
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-root
+          MYSQL_DATABASE: kidney_prod_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-only-root"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ci-only-root
+      MYSQL_DATABASE: kidney_prod_db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run pipeline (MySQL 8 + SQLite) and validation
+        run: python run_pipeline.py --db both
+      - name: Check MySQL load (AC-04 evidence)
+        run: python tests/mysql_evidence.py
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Commit generated outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/raw/cihi data/processed data/quarantine/quarantine_latest.csv dashboard docs/validation_report.md docs/test_evidence/mysql_run.txt
+          git diff --cached --quiet || git commit -m "Pipeline run: regenerate database, dashboard and validation report"
+          git pull --rebase -X theirs origin main
+          git push
+# Runs the full pipeline on GitHub's servers (NFR-09 reproducibility, AC-13).
+# On every change to code, configuration or raw data it:
+#   1. downloads the CIHI workbooks when cihi.ca is reachable (FR-01) - otherwise the verified
+#      sheet extracts in data/raw/cihi/sheet_extracts are used;
 #   2. runs acquire -> standardize -> quality gate -> SQLite load -> dashboard export -> validation;
 #   3. runs the pytest suite;
 #   4. commits the regenerated database, dashboard and reports, which GitHub Pages republishes.
