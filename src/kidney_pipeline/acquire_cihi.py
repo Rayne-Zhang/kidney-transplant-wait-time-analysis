@@ -192,7 +192,8 @@ def normalize_cell(v) -> str:
 
 def _grid_from_xlsx(path: Path, sheet: str) -> list[list[str]]:
     import pandas as pd
-    df = pd.read_excel(path, sheet_name=sheet, header=None, dtype=object)
+    # keep_default_na=False: CIHI's literal "n/a" cells must stay "n/a" (pandas would turn them into NaN).
+    df = pd.read_excel(path, sheet_name=sheet, header=None, dtype=object, keep_default_na=False)
     grid = []
     for row in df.itertuples(index=False):
         cells = [normalize_cell(v) for v in row]
