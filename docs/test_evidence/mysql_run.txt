@@ -1,0 +1,51 @@
+MySQL load evidence (AC-04, FR-05, NFR-06)
+Generated 2026-11-29 12:30 UTC by tests/mysql_evidence.py
+Server: MySQL 8.0.46  database: kidney_prod_db  host: 127.0.0.1
+
+Latest etl_run: ('20261129T123002Z', 'committed', 666, 675, 1, datetime.datetime(2026, 11, 29, 12, 30, 17), datetime.datetime(2026, 11, 29, 12, 30, 17))
+[PASS] etl_run status is 'committed'
+
+Row counts: MySQL vs SQLite (same run)
+[PASS] source_dataset             MySQL    13  SQLite    13
+[PASS] geography                  MySQL    17  SQLite    17
+[PASS] reporting_period           MySQL    19  SQLite    19
+[PASS] indicator                  MySQL    42  SQLite    42
+[PASS] category                   MySQL     3  SQLite     3
+[PASS] observation                MySQL   675  SQLite   675
+[PASS] policy_context             MySQL     6  SQLite     6
+[PASS] comparison_rule            MySQL     6  SQLite     6
+[PASS] etl_run                    MySQL     1  SQLite     1
+[PASS] dq_issue                   MySQL    99  SQLite    99
+[PASS] vw_observation_report      MySQL   606  SQLite   606
+[PASS] vw_yoy_change              MySQL   596  SQLite   596
+[PASS] vw_kpi_latest              MySQL   152  SQLite   152
+[PASS] vw_canada_us_comparison    MySQL     6  SQLite     6
+[PASS] vw_sources_definitions     MySQL    68  SQLite    68
+[PASS] vw_policy_context          MySQL     6  SQLite     6
+[PASS] vw_data_quality_summary    MySQL     8  SQLite     8
+
+Value totals per indicator: MySQL vs SQLite
+[PASS] 41 indicators compared - all equal
+
+Integrity checks (db_common.integrity_checks)
+[PASS] orphan_geography       = 0
+[PASS] orphan_period          = 0
+[PASS] orphan_indicator       = 0
+[PASS] orphan_dataset         = 0
+[PASS] duplicate_grain        = 0
+[PASS] null_value_reported    = 0
+[PASS] negative_values        = 0
+
+sql/validation_queries.sql
+[PASS] Q1  orphan geography                   rows = 0
+[PASS] Q2  orphan indicator                   rows = 0
+[PASS] Q3  orphan period                      rows = 0
+[PASS] Q4  orphan dataset                     rows = 0
+[PASS] Q5  duplicate grain                    rows = 0
+[PASS] Q6  double-counted reporting source    rows = 0
+[PASS] Q7  ESKD total != components           rows = 0
+[INFO] Q8  SELECT r.reporting_year, r.indicator_code, r.value AS stored... rows = 119
+[PASS] Q9  incompatible comparison exposes values rows = 0
+[INFO] Q10 SELECT * FROM vw_data_quality_summary ORDER BY severity, che... rows = 8
+
+Result: ALL CHECKS PASSED
