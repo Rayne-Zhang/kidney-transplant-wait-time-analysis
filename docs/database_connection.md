@@ -4,6 +4,12 @@ The project database is **`kidney_prod_db`** on MySQL 8.0. A SQLite copy with th
 views is built on every run at `data/processed/kidney.db`, so the workflow can be reproduced without a
 database server.
 
+**Verified on MySQL 8.0.46.** Every push to `main` makes the GitHub Actions workflow start a throw-away MySQL 8.0
+server, run `python run_pipeline.py --db both` and then `python tests/mysql_evidence.py`. That script compares
+every MySQL table and view with the SQLite copy and runs `sql/validation_queries.sql`. The latest result is in
+[`docs/test_evidence/mysql_run.txt`](test_evidence/mysql_run.txt) (all checks passed: 675 observations, 10 tables
+and 7 views identical). To see the run, open the repository's **Actions** tab.
+
 ## Option A – MySQL 8 (primary)
 
 ### 1. Create accounts (once, as an administrator)
