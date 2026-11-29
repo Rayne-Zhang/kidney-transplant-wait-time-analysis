@@ -1,8 +1,8 @@
 MySQL load evidence (AC-04, FR-05, NFR-06)
-Generated 2026-11-29 12:30 UTC by tests/mysql_evidence.py
+Generated 2026-11-29 12:56 UTC by tests/mysql_evidence.py
 Server: MySQL 8.0.46  database: kidney_prod_db  host: 127.0.0.1
 
-Latest etl_run: ('20261129T123002Z', 'committed', 666, 675, 1, datetime.datetime(2026, 11, 29, 12, 30, 17), datetime.datetime(2026, 11, 29, 12, 30, 17))
+Latest etl_run: ('20261129T125605Z', 'committed', 666, 675, 1, datetime.datetime(2026, 11, 29, 12, 56, 19), datetime.datetime(2026, 11, 29, 12, 56, 19))
 [PASS] etl_run status is 'committed'
 
 Row counts: MySQL vs SQLite (same run)
