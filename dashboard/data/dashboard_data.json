@@ -4,9 +4,9 @@
   "course": "BSMM 8730 - Group 6",
   "generated_at": "2026-11-29 12:28 UTC",
   "run": {
-   "run_id": "20261129T122802Z",
-   "started_at": "2026-11-29 12:28:16",
-   "finished_at": "2026-11-29 12:28:16",
+   "run_id": "20261129T122833Z",
+   "started_at": "2026-11-29 12:28:48",
+   "finished_at": "2026-11-29 12:28:48",
    "status": "committed",
    "rows_staged": 666,
    "rows_approved": 675,
@@ -22201,7 +22201,7 @@
  ],
  "data_quality": [
   {
-   "run_id": "20261129T122802Z",
+   "run_id": "20261129T122833Z",
    "dataset_id": "statcan_demog_2024",
    "check_name": "duplicate",
    "severity": "critical",
@@ -22209,7 +22209,7 @@
    "n_quarantined": 1
   },
   {
-   "run_id": "20261129T122802Z",
+   "run_id": "20261129T122833Z",
    "dataset_id": null,
    "check_name": "reconciliation",
    "severity": "info",
@@ -22217,7 +22217,7 @@
    "n_quarantined": 0
   },
   {
-   "run_id": "20261129T122802Z",
+   "run_id": "20261129T122833Z",
    "dataset_id": null,
    "check_name": "scope",
    "severity": "info",
@@ -22225,7 +22225,7 @@
    "n_quarantined": 0
   },
   {
-   "run_id": "20261129T122802Z",
+   "run_id": "20261129T122833Z",
    "dataset_id": "cihi_annual_2014_2023",
    "check_name": "source_selection",
    "severity": "info",
@@ -22233,7 +22233,7 @@
    "n_quarantined": 0
   },
   {
-   "run_id": "20261129T122802Z",
+   "run_id": "20261129T122833Z",
    "dataset_id": "cihi_xlsx_summary_2025",
    "check_name": "source_selection",
    "severity": "info",
@@ -22241,7 +22241,7 @@
    "n_quarantined": 0
   },
   {
-   "run_id": "20261129T122802Z",
+   "run_id": "20261129T122833Z",
    "dataset_id": "cihi_annual_2014_2023",
    "check_name": "cross_release_revision",
    "severity": "warning",
@@ -22249,7 +22249,7 @@
    "n_quarantined": 0
   },
   {
-   "run_id": "20261129T122802Z",
+   "run_id": "20261129T122833Z",
    "dataset_id": "cihi_xlsx_historical_1981_2024",
    "check_name": "cross_release_revision",
    "severity": "warning",
@@ -22257,7 +22257,7 @@
    "n_quarantined": 0
   },
   {
-   "run_id": "20261129T122802Z",
+   "run_id": "20261129T122833Z",
    "dataset_id": "cihi_xlsx_dialysis_2015_2024",
    "check_name": "missing_value",
    "severity": "warning",
