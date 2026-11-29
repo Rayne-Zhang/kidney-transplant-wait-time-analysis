@@ -63,3 +63,7 @@ status (Pass / Fail / Not Applicable), reviewer and date.
 ## Open item
 
 Run `python run_pipeline.py --db mysql` on the team MySQL 8 host and record the result under AC-04.
+
+## Re-run on GitHub Actions (2026-11-29)
+
+The `Pipeline and dashboard` workflow re-ran the full pipeline on GitHub's servers (run `20261129T121857Z`). It downloaded all five CIHI workbooks directly from cihi.ca and committed them to `data/raw/cihi/`. All 11 parsed sheets match the stored extracts cell for cell; the run logged these 11 matches as extra info issues (99 issues in total). Validation passed 96/96, pytest passed 25/25, 675 observations were approved and 1 was quarantined. The first workflow run showed that pandas turns CIHI's literal "n/a" cells into blanks (160 cells in Table 1A). The comparison was fixed with `keep_default_na=False` and re-run. No data values changed.
