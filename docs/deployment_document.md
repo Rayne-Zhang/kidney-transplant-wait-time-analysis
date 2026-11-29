@@ -51,7 +51,7 @@ The application has three parts:
 
 | Role | Name | Approval | Date |
 |---|---|---|---|
-| Developer (deployed) | Haowei Zhang | | |
+| Developer (deployed) | Haowei Zhang | Signed: *Haowei Zhang* | November 29, 2026 |
 | Data engineer (data and database checked) | Puhua Yang | | |
 | Project manager (release approved) | Claudine Reid | | |
 
