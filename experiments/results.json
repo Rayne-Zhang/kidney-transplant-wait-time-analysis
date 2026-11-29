@@ -1,0 +1,171 @@
+{
+  "E1_stage_ms_median_of_5": {
+    "acquire": 3.4,
+    "standardize": 2.2,
+    "quality_gate": 1.4,
+    "derive_rates": 0.5,
+    "load_sqlite": 30.3,
+    "export_payload": 9.8,
+    "validate": 10.9,
+    "total": 58.5
+  },
+  "context": {
+    "staged": 666,
+    "quarantined": 1,
+    "issues": 82
+  },
+  "approved": 675,
+  "E2_ablations": {
+    "A1_no_source_selection": {
+      "keys_with_multiple_sources": 61,
+      "keys_with_conflicting_values": 16,
+      "extra_rows_double_counted": 69,
+      "worst_sum_inflation_pct": 299.9,
+      "worst_key": [
+        "ca_deceased_donors",
+        "CA",
+        "CY2023",
+        "all ages"
+      ]
+    },
+    "A2_no_same_release_yoy_guard": {
+      "yoy_values_naive": 428,
+      "yoy_values_guarded": 329,
+      "cross_release_yoy_suppressed": 99,
+      "examples": [
+        {
+          "series": "ca_kidney_transplants",
+          "from": 2024,
+          "to": 2025,
+          "naive_pct": 2.5,
+          "prev_source": "cihi_xlsx_historical_1981_2024",
+          "curr_source": "cihi_xlsx_summary_2025"
+        }
+      ]
+    },
+    "A3_zero_fill": {
+      "missing_cells": 10,
+      "indicators": [
+        "ca_incident_eskd_rate_pmp",
+        "ca_incident_eskd_total"
+      ],
+      "note": "each would load as 0 and pull national/provincial minima and averages down"
+    },
+    "A4_no_duplicate_quarantine": {
+      "quarantined_population_rows": [
+        {
+          "geography": "CA",
+          "period": "JUL1-2023",
+          "value": 40083484.0,
+          "reason": "population conflict for ('CA', 2023): 40,083,484 (derived, 2024 release (2024-09-25)) superseded by 40,097,761 (exact)"
+        }
+      ]
+    }
+  },
+  "E3_E4_scalability": [
+    {
+      "scale": 1,
+      "observations": 675,
+      "quality_gate_ms": 1.4,
+      "load_ms": 32.6,
+      "gate_rows_per_s": 482143,
+      "load_rows_per_s": 20706,
+      "q_report_view_scan_ms": 0.16,
+      "q_kpi_latest_ms": 0.68,
+      "q_yoy_window_ms": 1.42,
+      "q_kpi_latest_window_rewrite_ms": 0.77,
+      "q_dashboard_filter_ms": 0.01,
+      "kpi_rows_view_vs_rewrite": [
+        152,
+        152
+      ],
+      "q_dashboard_filter_no_index_ms": 0.02,
+      "reconcile_lookup_plan": "SEARCH i USING COVERING INDEX sqlite_autoindex_indicator_1 (indicator_code=?) | SEARCH p USING COVERING INDEX sqlite_autoindex_reporting_period_1 (period_label=?) | SEARCH g USING COVERING INDEX sqlite_autoindex_geography_1 (geography_code=?) | SEARCH o USING INDEX sqlite_autoindex_observation_1 (indicator_id=? AND geography_id=? AND period_id=?) | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+      "db_mb": 0.31
+    },
+    {
+      "scale": 10,
+      "observations": 6750,
+      "quality_gate_ms": 16.7,
+      "load_ms": 101.9,
+      "gate_rows_per_s": 404192,
+      "load_rows_per_s": 66241,
+      "q_report_view_scan_ms": 0.82,
+      "q_kpi_latest_ms": 16.67,
+      "q_yoy_window_ms": 8.57,
+      "q_kpi_latest_window_rewrite_ms": 4.57,
+      "q_dashboard_filter_ms": 0.03,
+      "kpi_rows_view_vs_rewrite": [
+        1520,
+        1520
+      ],
+      "q_dashboard_filter_no_index_ms": 0.18,
+      "reconcile_lookup_plan": "SEARCH i USING COVERING INDEX sqlite_autoindex_indicator_1 (indicator_code=?) | SEARCH p USING COVERING INDEX sqlite_autoindex_reporting_period_1 (period_label=?) | SEARCH g USING COVERING INDEX sqlite_autoindex_geography_1 (geography_code=?) | SEARCH o USING INDEX sqlite_autoindex_observation_1 (indicator_id=? AND geography_id=? AND period_id=?) | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+      "db_mb": 1.88
+    },
+    {
+      "scale": 50,
+      "observations": 33750,
+      "quality_gate_ms": 118.6,
+      "load_ms": 1550.4,
+      "gate_rows_per_s": 284570,
+      "load_rows_per_s": 21769,
+      "q_report_view_scan_ms": 4.78,
+      "q_kpi_latest_ms": 434.33,
+      "q_yoy_window_ms": 53.41,
+      "q_kpi_latest_window_rewrite_ms": 26.23,
+      "q_dashboard_filter_ms": 0.12,
+      "kpi_rows_view_vs_rewrite": [
+        7600,
+        7600
+      ],
+      "q_dashboard_filter_no_index_ms": 1.03,
+      "reconcile_lookup_plan": "SEARCH i USING COVERING INDEX sqlite_autoindex_indicator_1 (indicator_code=?) | SEARCH p USING COVERING INDEX sqlite_autoindex_reporting_period_1 (period_label=?) | SEARCH g USING COVERING INDEX sqlite_autoindex_geography_1 (geography_code=?) | SEARCH o USING INDEX sqlite_autoindex_observation_1 (indicator_id=? AND geography_id=? AND period_id=?) | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+      "db_mb": 8.9
+    },
+    {
+      "scale": 100,
+      "observations": 67500,
+      "quality_gate_ms": 228.2,
+      "load_ms": 6347.1,
+      "gate_rows_per_s": 295793,
+      "load_rows_per_s": 10635,
+      "q_report_view_scan_ms": 11.01,
+      "q_kpi_latest_ms": 1807.71,
+      "q_yoy_window_ms": 106.26,
+      "q_kpi_latest_window_rewrite_ms": 60.34,
+      "q_dashboard_filter_ms": 0.22,
+      "kpi_rows_view_vs_rewrite": [
+        15200,
+        15200
+      ],
+      "q_dashboard_filter_no_index_ms": 2.58,
+      "reconcile_lookup_plan": "SEARCH i USING COVERING INDEX sqlite_autoindex_indicator_1 (indicator_code=?) | SEARCH p USING COVERING INDEX sqlite_autoindex_reporting_period_1 (period_label=?) | SEARCH g USING COVERING INDEX sqlite_autoindex_geography_1 (geography_code=?) | SEARCH o USING INDEX sqlite_autoindex_observation_1 (indicator_id=? AND geography_id=? AND period_id=?) | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+      "db_mb": 17.94
+    },
+    {
+      "scale": 200,
+      "observations": 135000,
+      "quality_gate_ms": 631.5,
+      "load_ms": 25640.1,
+      "gate_rows_per_s": 213777,
+      "load_rows_per_s": 5265,
+      "q_report_view_scan_ms": 20.77,
+      "q_kpi_latest_ms": 9043.22,
+      "q_yoy_window_ms": 213.51,
+      "q_kpi_latest_window_rewrite_ms": 116.82,
+      "q_dashboard_filter_ms": 0.47,
+      "kpi_rows_view_vs_rewrite": [
+        30400,
+        30400
+      ],
+      "q_dashboard_filter_no_index_ms": 4.92,
+      "reconcile_lookup_plan": "SEARCH i USING COVERING INDEX sqlite_autoindex_indicator_1 (indicator_code=?) | SEARCH p USING COVERING INDEX sqlite_autoindex_reporting_period_1 (period_label=?) | SEARCH g USING COVERING INDEX sqlite_autoindex_geography_1 (geography_code=?) | SEARCH o USING INDEX sqlite_autoindex_observation_1 (indicator_id=? AND geography_id=? AND period_id=?) | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+      "db_mb": 35.94
+    }
+  ],
+  "environment": {
+    "python": "3.13.18",
+    "sqlite": "3.53.1"
+  }
+}
