@@ -49,3 +49,4 @@ Puhua Yang – Data Engineer (acquisition, cleaning, database); Haowei Zhang –
   and re-tested before release.
 * **Sprint 5:** a shareable web dashboard was added so reviewers need no Power BI licence → CR-02; it is published with GitHub Pages and rebuilt by a GitHub Actions workflow.
 * **Sprint 5:** provincial CIHI Excel tables (2024–2025 summary statistics, historical volumes, CORR dialysis) were added; the parsers check every table’s internal totals → CR-03.
+* **Sprint 5:** the MySQL 8 load was verified on GitHub Actions with a MySQL 8.0 service container (AC-04). The ClickUp board was updated to match: Sprint 4 renamed after CR-02 (no DAX/Power BI build), and the Sprint 4 tasks and the completed Sprint 2, 3 and 5 tasks were set to their real status.
