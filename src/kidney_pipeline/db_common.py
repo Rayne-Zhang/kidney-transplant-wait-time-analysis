@@ -35,7 +35,7 @@ def split_sql(script: str) -> list[str]:
     """Remove '--' comment lines and split a SQL script into individual statements."""
     lines = [ln for ln in script.splitlines() if not ln.strip().startswith("--")]
     body = "\n".join(lines)
-    return [s.strip() for s in re.split(r";\s*\n", body) if s.strip()]
+    return [s.strip().rstrip(";").strip() for s in re.split(r";\s*\n", body) if s.strip()]
 
 
 def _now() -> str:
