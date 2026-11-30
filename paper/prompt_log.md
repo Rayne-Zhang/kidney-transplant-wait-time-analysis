@@ -67,6 +67,8 @@ because they authorized actions.
 
 21. *verbatim* (attached the D.5 assignment PDF) 现在去完成最终的report — "Now go and complete the final
     report."
+22. *verbatim* (answer to Claude's question on how to meet Section C of the D.5 instructions) 我写，并附声明和提示词
+    (推荐) — "You write it, and attach the statement and the prompts (recommended)."
 
 ## How the output was checked
 
